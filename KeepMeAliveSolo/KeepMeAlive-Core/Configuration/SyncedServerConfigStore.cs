@@ -72,6 +72,9 @@ namespace KeepMeAlive.Configuration
         public float ContusionDurationSeconds { get; set; }
         public bool ApplyPainOnRevive { get; set; }
         public float PainDurationSeconds { get; set; }
+        // Redeploy only: the server's settled LoseBeltOnRedeploy. True keeps a belt (a container in the ArmBand slot) on the
+        // player; false, also from a server that doesn't send it, leaves it on the corpse.
+        public bool KeepBeltOnRedeploy { get; set; }
     }
 
     internal sealed class SyncedBodyRestorePercentConfig

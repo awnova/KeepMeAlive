@@ -51,13 +51,15 @@ Server gameplay settings are in `user/mods/KeepMeAlive/config.json` inside `SPT_
 
 ### Self-revive
 
-`Gameplay.Self` has: `Enabled`, `HoldSeconds` (8), `LivesCost` (1), `AllowInsufficientLives` (off by default: with fewer lives left than `LivesCost`, but at least one, the revive still works and uses up the rest, so the next down can't be revived), `RestoreBodyParts`, `RestorePercent` (Head 20, Chest, Stomach, Arms and Legs 35), `RemoveLightBleeds` (off), `RemoveHeavyBleeds` (on), `RemoveLegFractures`, `RemoveArmFractures`, `InvulnerabilityDurationSeconds` (10), `InvulnerabilitySpeedPercent` (60), `CooldownSeconds` (240), `ApplyContusionOnRevive`, `ContusionDurationSeconds` (10), `ApplyPainOnRevive` and `PainDurationSeconds` (30).
+`Gameplay.Self` has: `Enabled`, `HoldSeconds` (8), `LivesCost` (2), `AllowInsufficientLives` (off by default: with fewer lives left than `LivesCost`, but at least one, the revive still works and uses up the rest, so the next down can't be revived), `RestoreBodyParts`, `RestorePercent` (Head 20, Chest, Stomach, Arms and Legs 35), `RemoveLightBleeds` (off), `RemoveHeavyBleeds` (on), `RemoveLegFractures`, `RemoveArmFractures`, `InvulnerabilityDurationSeconds` (10), `InvulnerabilitySpeedPercent` (60), `CooldownSeconds` (240), `ApplyContusionOnRevive`, `ContusionDurationSeconds` (10), `ApplyPainOnRevive` and `PainDurationSeconds` (30).
 
 It also has `RequireStim` (off by default: you must carry a stim) and `ConsumeStim` (off by default: the stim is deleted when the revive starts, and only applies with `RequireStim` on). `Gameplay.StimItemIds` lists the stim template ids in priority order (the first one you carry is used); leave it empty for the game's Adrenaline stim. An old single `StimItemId` is moved into the list.
 
 ### Redeploy
 
 `Gameplay.Redeploy` (off by default) is a second way back: hold the Redeploy key (default `R`) while downed and you spend `LivesCost` lives to come back at the nearest player spawn point, with your gear left behind on a lootable corpse where you went down. You keep your secure container, melee weapon, armband and dogtag; everything else, pocket contents included, goes to the corpse. It has the same settings as `Gameplay.Self` (`HoldSeconds` 3, `LivesCost` 1, full restore, `InvulnerabilityDurationSeconds` 10, no cooldown by default) except the stim requirements, which it doesn't have.
+
+It also has `LoseBeltOnRedeploy` (`Auto` by default) for a belt worn in the armband slot, such as a WTT PackNStrap belt: `On` leaves the belt and everything in it on the corpse, `Off` keeps it on you, and `Auto` follows PackNStrap's `loseArmbandOnDeath`, so a belt you would lose on death stays on the corpse and a belt you would keep comes with you. Without PackNStrap, or if its config can't be read, `Auto` follows SPT's lost-on-death setting for the armband slot. A plain armband always stays with you. PackNStrap makes belts uninsurable when `loseArmbandOnDeath` is off, so with `On` a belt you don't get back from the corpse is gone.
 
 ### Protection
 

@@ -48,7 +48,7 @@ public class RevivalStateCallbacks(
             ?? RevivalAuthorityResponse.Ok(stateService.Reset(info.PlayerId)));
 
     public ValueTask<string> GetRuntimeConfig(string url, RevivalAuthorityRequest info, MongoId sessionId) =>
-        new(httpResponseUtil.NoBody(configService.Config));
+        new(httpResponseUtil.NoBody(configService.GetServedConfig()));
 
     //====================[ Helpers ]====================
     private ValueTask<string> Handle(string url, RevivalAuthorityRequest? info, MongoId sessionId,

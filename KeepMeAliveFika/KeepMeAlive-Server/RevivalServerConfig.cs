@@ -150,7 +150,7 @@ public abstract class ReviveTypeConfig
     public bool ApplyPainOnRevive { get; set; }
     public float PainDurationSeconds { get; set; } = 30f;
 
-    public void Normalize()
+    public virtual void Normalize()
     {
         HoldSeconds = Math.Max(0.1f, HoldSeconds);
         LivesCost = Math.Max(0, LivesCost);
@@ -258,6 +258,30 @@ public sealed class DefibReviveConfig : ReviveTypeConfig
 // Redeploy: no item requirement, the cost is lives. HoldSeconds is the key hold; there is no progress phase afterwards.
 public sealed class RedeployReviveConfig : ReviveTypeConfig
 {
+    public const string BeltAuto = "Auto";
+    public const string BeltOn = "On";
+    public const string BeltOff = "Off";
+
+    // A belt is a container worn in the ArmBand slot (WTT PackNStrap's belts). On leaves it, with what is in it, on the
+    // corpse; Off keeps it on the player; Auto follows PackNStrap's loseArmbandOnDeath (see RevivalConfigService). A plain
+    // armband always stays on the player.
+    public string LoseBeltOnRedeploy { get; set; } = BeltAuto;
+
+    // The rule the clients act on, LoseBeltOnRedeploy with Auto settled by the server at runtime: true keeps the belt on the
+    // player. Served to clients only; null, so never written to config.json.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? KeepBeltOnRedeploy { get; set; }
+
+    public override void Normalize()
+    {
+        base.Normalize();
+        string rule = (LoseBeltOnRedeploy ?? "").Trim();
+        LoseBeltOnRedeploy = rule.Equals(BeltOn, StringComparison.OrdinalIgnoreCase) ? BeltOn
+            : rule.Equals(BeltOff, StringComparison.OrdinalIgnoreCase) ? BeltOff
+            : BeltAuto;
+        KeepBeltOnRedeploy = null;
+    }
+
     // A fresh start: full health, clean wounds, a short grace period instead of a cooldown.
     public static RedeployReviveConfig CreateDefaults() => new()
     {

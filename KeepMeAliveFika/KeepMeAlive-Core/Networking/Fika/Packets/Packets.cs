@@ -482,6 +482,9 @@ namespace KeepMeAlive.Networking.Fika.Packets
         public int livesRemaining;
         public float spawnX, spawnY, spawnZ;
         public float yaw;
+        // The owner's belt rule (the server's LoseBeltOnRedeploy): true when a belt in the ArmBand slot stayed on the player,
+        // so every peer drops exactly what the owner moved.
+        public bool keepBelt;
         // False when no corpse was made (the player kept their gear).
         public bool hasCorpse;
         public Item equipment;
@@ -496,6 +499,7 @@ namespace KeepMeAlive.Networking.Fika.Packets
             spawnY = reader.GetFloat();
             spawnZ = reader.GetFloat();
             yaw = reader.GetFloat();
+            keepBelt = reader.GetBool();
             hasCorpse = reader.GetBool();
             if (!hasCorpse) return;
 
@@ -513,6 +517,7 @@ namespace KeepMeAlive.Networking.Fika.Packets
             writer.Put(spawnY);
             writer.Put(spawnZ);
             writer.Put(yaw);
+            writer.Put(keepBelt);
             bool corpse = hasCorpse && equipment != null && bones != null;
             writer.Put(corpse);
             if (!corpse) return;

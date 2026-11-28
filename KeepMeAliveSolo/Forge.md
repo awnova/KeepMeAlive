@@ -23,6 +23,11 @@ Find a spot to hide, then hold **F** to revive yourself. Your PMC uses a stim du
 
 ![Reviving and standing up](https://github.com/awnova/KeepMeAlive/releases/download/v1.1.0/KMA-Revive.Forge.webp)
 
+**Redeploy**  
+If you can't find a safe spot to hide, hold **R** while downed to redeploy. By default this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband and dogtag; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
+
+![Redeploying after going down](https://github.com/awnova/KeepMeAlive/releases/download/v1.2.0/KMA-Redeploy.Forge.webp)
+
 **Protected after reviving**  
 For **10 seconds** after you stand up, you take no damage, but you move at **60%** of your normal speed by default. Use it to get out of danger.
 
@@ -57,6 +62,7 @@ KeepMeAlive creates two config files the first time you start the server and a c
 | --- | --- | --- |
 | Self Revival Key | `F` | Hold while downed to try to revive yourself. |
 | Give Up Key | `Backspace` | Hold for two seconds while downed to die right away. |
+| Redeploy Key | `R` | Hold while downed to redeploy. Only works if Redeploy is enabled in the server config. |
 | Enable Tinnitus Ring | On | Plays the ringing sound when you’re downed. Turn it off to mute it. |
 | Language | Auto | Language for on-screen text. Auto follows your game language. |
 
@@ -84,7 +90,7 @@ The tables below show the server settings, their defaults, and what they control
 | --- | --- | --- |
 | `Enabled` | On | Turns self-revive on or off. |
 | `HoldSeconds` | 8 | How long the revive hold takes. |
-| `LivesCost` | 1 | Lives spent by the revive. |
+| `LivesCost` | 2 | Lives spent by the revive. |
 | `AllowInsufficientLives` | Off | When enabled, a revive can proceed with fewer lives than its cost, spending the remaining lives. You can’t be revived after your next down. |
 | `RestoreBodyParts` | On | Whether to restore body-part health. |
 | `RestorePercent` | Head 20%, everything else 35% | How much to restore for the head, chest, stomach, arms, and legs. |
@@ -105,6 +111,14 @@ The tables below show the server settings, their defaults, and what they control
 | `ConsumeStim` | Off | Consumes the stim when the revive starts. Only applies if `RequireStim` is on. |
 
 `Gameplay.StimItemIds` is a list of stim item IDs that self-revive can use; the first one you carry is used. Leave it empty to use the game’s Adrenaline stim.
+
+**Redeploy — `Gameplay.Redeploy`**
+
+Redeploy has the same settings as `Gameplay.Self`, without the stim requirements, plus:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `LoseBeltOnRedeploy` | Auto | What happens to a belt worn in the armband slot, such as a WTT PackNStrap belt. `On` leaves the belt and its contents on the corpse, `Off` keeps it on you, and `Auto` follows PackNStrap’s `loseArmbandOnDeath`: a belt you would lose on death stays on the corpse. Without PackNStrap, `Auto` follows SPT’s lost-on-death setting for the armband slot. A plain armband always stays with you. |
 
 **Protection — `Gameplay.Protection`**
 

@@ -93,14 +93,16 @@ namespace KeepMeAlive.Gameplay.Revival
             // fails is logged and the rest still happen, and the player always ends up revived, never half-swapped and downed.
             InventoryEquipment corpseEquipment = null;
             TransformSync[] bones = null;
+            RedeployCorpse.MoveLog log = null;
+            // Read once here and sent with the packet, so every peer drops exactly what this owner moved.
+            bool keepBelt = RevivePolicy.For(ReviveSource.Redeploy).KeepBeltOnRedeploy;
 
             // The corpse first, while the body still lies as it does. A corpse that cannot be made leaves the gear on the
             // player: it is never destroyed without one.
             Step(pid, "Corpse", () =>
             {
                 bones = RedeployCorpse.CaptureBones(player);
-                RedeployCorpse.MoveLog log = null;
-                corpseEquipment = bones != null ? RedeployCorpse.TakeGear(player, out log) : null;
+                corpseEquipment = bones != null ? RedeployCorpse.TakeGear(player, keepBelt, out log) : null;
                 if (corpseEquipment != null && !RedeployCorpse.Spawn(player, corpseEquipment, bones))
                 {
                     RedeployCorpse.Restore(log);
@@ -110,14 +112,17 @@ namespace KeepMeAlive.Gameplay.Revival
                 if (corpseEquipment == null)
                     Plugin.LogSource.LogWarning($"[Redeploy] No corpse for {pid}; the player keeps their gear.");
                 else
+                {
                     RedeployCorpse.UncoverForOwner(player, corpseEquipment);
+                    RedeployCorpse.UnbindMoved(player, corpseEquipment);
+                }
             });
 
             // A packet that cannot carry the corpse still tells the peers about the swap itself.
-            if (!Step(pid, "Packet", () => FikaBridge.SendRedeployPacket(pid, corpseEquipment, bones, spawn.Position, spawn.Yaw, livesRemaining)))
-                Step(pid, "PacketWithoutCorpse", () => FikaBridge.SendRedeployPacket(pid, null, null, spawn.Position, spawn.Yaw, livesRemaining));
+            if (!Step(pid, "Packet", () => FikaBridge.SendRedeployPacket(pid, corpseEquipment, bones, keepBelt, spawn.Position, spawn.Yaw, livesRemaining)))
+                Step(pid, "PacketWithoutCorpse", () => FikaBridge.SendRedeployPacket(pid, null, null, keepBelt, spawn.Position, spawn.Yaw, livesRemaining));
 
-            EndDownedBody(player, st);
+            EndDownedBody(player, st, log);
 
             Step(pid, "Teleport", () =>
             {
@@ -154,7 +159,7 @@ namespace KeepMeAlive.Gameplay.Revival
         }
 
         // Everything the downed state holds on the local body, undone without the get-up roll.
-        private static void EndDownedBody(Player player, RMPlayer st)
+        private static void EndDownedBody(Player player, RMPlayer st, RedeployCorpse.MoveLog log)
         {
             string pid = player.ProfileId;
             Step(pid, "StopDownedState", () =>
@@ -182,8 +187,10 @@ namespace KeepMeAlive.Gameplay.Revival
                 DownedMovementController.ScrubDownedInputLocks();
             });
 
-            // After the clear (which re-reads the old weight): the gear is gone, so the weight limit is re-read now.
+            // After the clear (which re-reads the old weight): the gear is gone, so the weight limit is re-read now, and what the
+            // gear itself applied (vision devices, armour penalties, headset) comes off with it.
             RedeployCorpse.RefreshWeight(player);
+            RedeployCorpse.RefreshEquipment(player, log);
         }
 
         //====================[ Other Peers ]====================
@@ -236,7 +243,7 @@ namespace KeepMeAlive.Gameplay.Revival
             }
 
             // The owner moved the gear off the body, so this copy loses it whether or not a corpse can be drawn here.
-            RedeployCorpse.DropGear(player);
+            RedeployCorpse.DropGear(player, packet.keepBelt);
 
             var bones = RedeployCorpse.CaptureBones(player);
             if (!RedeployCorpse.FitsRig(player, bones)) bones = FikaBridge.FloatsToBones(packet.bones);

@@ -67,12 +67,13 @@ namespace KeepMeAlive.Gameplay.Revival
                 or EquipmentSlot.Pockets;
 
         // A kept slot keeps its item, except an ArmBand that holds things: WTT PackNStrap puts its belts (searchable
-        // containers with grids) in the vanilla ArmBand slot, and a belt is gear that goes to the corpse. A plain
-        // armband holds nothing and stays.
-        private static bool IsKept(EquipmentSlot slot, Item item, EPlayerSide side)
+        // containers with grids) in the vanilla ArmBand slot, and a belt is gear that goes to the corpse unless the server
+        // says it stays with the player (Redeploy LoseBeltOnRedeploy, passed in as keepBelt so every peer uses the owner's
+        // answer). A plain armband holds nothing and always stays.
+        private static bool IsKept(EquipmentSlot slot, Item item, EPlayerSide side, bool keepBelt)
         {
             if (!IsKeptSlot(slot)) return IsUnlootable(item, slot.ToString(), side);
-            if (slot != EquipmentSlot.ArmBand) return true;
+            if (slot != EquipmentSlot.ArmBand || keepBelt) return true;
             return !(item is CompoundItem container && ((container.Grids?.Length ?? 0) > 0 || (container.Slots?.Length ?? 0) > 0));
         }
 
@@ -87,7 +88,7 @@ namespace KeepMeAlive.Gameplay.Revival
 
         //====================[ Gear ]====================
         // Owner: moves the gear into a new equipment and returns it, or null when it could not be set up (nothing moved).
-        public static InventoryEquipment TakeGear(Player player, out MoveLog log)
+        public static InventoryEquipment TakeGear(Player player, bool keepBelt, out MoveLog log)
         {
             log = new MoveLog();
             try
@@ -99,7 +100,7 @@ namespace KeepMeAlive.Gameplay.Revival
                 var corpseEquipment = factory.CreateItem(MongoID.Generate(), equipment.TemplateId, null) as InventoryEquipment;
                 if (corpseEquipment == null) return null;
 
-                MoveGear(equipment, corpseEquipment, factory, log, player.Side);
+                MoveGear(equipment, corpseEquipment, factory, log, player.Side, keepBelt);
                 return corpseEquipment;
             }
             catch (Exception ex)
@@ -110,14 +111,16 @@ namespace KeepMeAlive.Gameplay.Revival
             }
         }
 
-        // Every other peer: drops the gear the owner left on the corpse from this peer's copy of the inventory.
-        public static void DropGear(Player player)
+        // Every other peer: drops the gear the owner left on the corpse from this peer's copy of the inventory. Nothing else
+        // needs refreshing on this copy: Fika's observed player ignores item events (its OnItemAddedOrRemoved and UpdatePhones
+        // are empty) and re-reads its armour colliders itself when an armour slot's item changes, which the move reports.
+        public static void DropGear(Player player, bool keepBelt)
         {
             try
             {
                 var equipment = player?.Equipment;
                 if (equipment == null) return;
-                MoveGear(equipment, null, Singleton<ItemFactory>.Instance, null, player.Side);
+                MoveGear(equipment, null, Singleton<ItemFactory>.Instance, null, player.Side, keepBelt);
             }
             catch (Exception ex)
             {
@@ -160,13 +163,13 @@ namespace KeepMeAlive.Gameplay.Revival
 
         // target == null drops the items instead of moving them.
         private static void MoveGear(InventoryEquipment equipment, InventoryEquipment target, ItemFactory factory, MoveLog log,
-            EPlayerSide side)
+            EPlayerSide side, bool keepBelt)
         {
             foreach (var slotName in InventoryEquipment.AllSlotNames)
             {
                 var from = equipment.GetSlot(slotName);
                 var item = from?.ContainedItem;
-                if (item == null || IsKept(slotName, item, side)) continue;
+                if (item == null || IsKept(slotName, item, side, keepBelt)) continue;
 
                 var to = target?.GetSlot(slotName);
                 var removed = from.RemoveItemWithoutRestrictions();
@@ -264,6 +267,51 @@ namespace KeepMeAlive.Gameplay.Revival
             catch (Exception ex)
             {
                 Plugin.LogSource.LogError($"[Redeploy] Weight refresh failed: {ex.Message}");
+            }
+        }
+
+        // The rest of what the game does when an item leaves an equipment slot (Player.OnItemAddedOrRemoved), which raw moves
+        // skip too: visor and glasses, night and thermal vision, face shield, flash protection, the armour's plate colliders,
+        // its ergonomics, speed and mouse penalties (the backpack's included) and the headset's sound. The game's own handler
+        // runs for each item that left a slot, with that slot as where it was, so it decides exactly as for an unequip. After
+        // a Restore the log is empty: everything is back and nothing changed.
+        public static void RefreshEquipment(Player player, MoveLog log)
+        {
+            if (player == null || log == null) return;
+            foreach (var move in log.Slots)
+            {
+                try
+                {
+                    player.OnItemAddedOrRemoved(move.Item, move.From.CreateItemAddress(), added: false);
+                }
+                catch (Exception ex)
+                {
+                    Plugin.LogSource.LogError($"[Redeploy] Equipment refresh failed for {move.Item?.TemplateId}: {ex.Message}");
+                }
+            }
+        }
+
+        // The quick-slot binds of items now on the corpse. The game unbinds an item whenever it is moved (ItemManipulator), and
+        // raw moves don't, so the quick bar would keep pointing at gear on the corpse. Unbound the game's way, with the events
+        // the quick bar and item views refresh from. Run only once the corpse exists, so a Restore never needs a bind back.
+        public static void UnbindMoved(Player player, InventoryEquipment corpseEquipment)
+        {
+            try
+            {
+                var controller = player?.InventoryController;
+                var bound = controller?.Inventory?.FastAccess?.BoundItems;
+                if (bound == null || corpseEquipment == null) return;
+
+                foreach (var pair in bound.ToArray())
+                {
+                    if (pair.Value?.CurrentAddress == null || !pair.Value.CurrentAddress.IsChildOf(corpseEquipment)) continue;
+                    var unbound = UnbindResult.Run(controller, pair.Value, pair.Key, simulate: false);
+                    if (unbound.Succeeded) unbound.Value.RaiseEvents(controller, CommandStatus.Succeed);
+                }
+            }
+            catch (Exception ex)
+            {
+                Plugin.LogSource.LogError($"[Redeploy] Unbinding the corpse's items failed: {ex.Message}");
             }
         }
 

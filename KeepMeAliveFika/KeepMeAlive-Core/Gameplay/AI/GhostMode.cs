@@ -24,6 +24,7 @@ namespace KeepMeAlive.Gameplay.AI
             _ghostedPlayers.Clear();
             _groupsToRestore.Clear();
             _nextSweep.Clear();
+            _warnSkipLogged.Clear();
         }
 
         private static bool _sainReflectionInitialized;
@@ -253,6 +254,8 @@ namespace KeepMeAlive.Gameplay.AI
             {
                 try
                 {
+                    StopWarning(bo, player);
+
                     string held = null;
 
                     var ec = bo?.EnemiesController;
@@ -315,6 +318,8 @@ namespace KeepMeAlive.Gameplay.AI
                 }
             }
 
+            ForgetWarnings(player);
+
             if (reSweep)
             {
                 if (removedGroups > 0)
@@ -330,6 +335,57 @@ namespace KeepMeAlive.Gameplay.AI
             if (sainRemoved > 0 && !reSweep)
             {
                 RevivalDebugLog.LogDebug($"[GhostMode] SAIN: removed from {sainRemoved} SAIN bot enemy controllers");
+            }
+        }
+
+        //====================[ Warnings ]====================
+        // A boss group warns anyone who is not its enemy, and a warning can mean shooting just over their head.
+        // Ghosting takes the player off the enemy lists, which would make a downed player someone to warn.
+        private static readonly HashSet<string> _warnSkipLogged = new();
+
+        // Takes ghosted players off a boss group's warn targets, before the group warns them or sends bots to look.
+        public static void RemoveGhostedWarnTargets(List<BotGroupEnemyInfo> targets)
+        {
+            if (_ghostedPlayers.Count == 0 || targets == null) return;
+
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                var player = targets[i]?.Player;
+                if (!ShouldIgnore(player)) continue;
+
+                targets.RemoveAt(i);
+                if (_warnSkipLogged.Add(player.ProfileId))
+                    Plugin.LogSource.LogInfo($"[GhostMode] Boss group held back from warning {player.Profile?.Nickname} ({player.ProfileId})");
+            }
+        }
+
+        // Ends a warning this bot already had running on the player.
+        private static void StopWarning(BotOwner bot, Player player)
+        {
+            try
+            {
+                var warn = bot?.WarnData?.WarnPlayerRequest;
+                if (warn?.playerToWarn == null || warn.playerToWarn.ProfileId != player.ProfileId) return;
+
+                var state = warn.StateWarnPlayer;
+                bot.WarnData.StopWarn();
+                bot.ShootData?.EndShoot();
+                Plugin.LogSource.LogInfo($"[GhostMode] Cancelled warning from bot {bot.Profile?.Nickname} ({bot.Profile?.Info?.Settings?.Role}) on {player.Profile?.Nickname} ({player.ProfileId}), state {state}");
+            }
+            catch (Exception ex)
+            {
+                Plugin.LogSource.LogWarning($"[GhostMode] StopWarn error: {ex.Message}");
+            }
+        }
+
+        // Drops each group's record of having warned the player. Its attack timer would otherwise keep running
+        // while they are down, and the group could turn on them as soon as they are revived.
+        private static void ForgetWarnings(Player player)
+        {
+            foreach (var g in FindAllBotGroups())
+            {
+                // PlayerDead only removes that record.
+                g?.BotGroupWarnData?.PlayerDead(player);
             }
         }
 
@@ -395,6 +451,7 @@ namespace KeepMeAlive.Gameplay.AI
             _groupsToRestore.TryGetValue(playerId, out var restoreList);
             _groupsToRestore.Remove(playerId);
             _nextSweep.Remove(playerId);
+            _warnSkipLogged.Remove(playerId);
 
             try
             {
@@ -468,6 +525,7 @@ namespace KeepMeAlive.Gameplay.AI
             _ghostedPlayers.Remove(playerId);
             _groupsToRestore.Remove(playerId);
             _nextSweep.Remove(playerId);
+            _warnSkipLogged.Remove(playerId);
         }
 
         //====================[ Bot Enumeration ]====================

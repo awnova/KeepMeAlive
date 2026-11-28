@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "0ZZFh+uUROM=",
+  "dgSpecHash": "B8QiZU5ynvM=",
   "success": true,
-  "projectFilePath": "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Server\\KeepMeAlive.Server.csproj",
+  "projectFilePath": "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Server\\KeepMeAlive.Server.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\awnov\\.nuget\\packages\\fastcloner\\3.5.5\\fastcloner.3.5.5.nupkg.sha512",
     "C:\\Users\\awnov\\.nuget\\packages\\jetbrains.annotations\\2026.2.0\\jetbrains.annotations.2026.2.0.nupkg.sha512",

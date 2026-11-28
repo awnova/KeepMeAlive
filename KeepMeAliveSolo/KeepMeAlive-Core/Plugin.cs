@@ -81,7 +81,8 @@ namespace KeepMeAlive
         {
             new GhostModeGroupPatch().Enable();
             new GhostModeMemoryPatch().Enable();
-            LogSource.LogInfo("GhostMode patches enabled (BotsGroup.AddEnemy + BotMemory.AddEnemy).");
+            new GhostModeWarnPatch().Enable();
+            LogSource.LogInfo("GhostMode patches enabled (BotsGroup.AddEnemy + BotMemory.AddEnemy + boss warnings).");
 
             if (SAINInstalled)
             {

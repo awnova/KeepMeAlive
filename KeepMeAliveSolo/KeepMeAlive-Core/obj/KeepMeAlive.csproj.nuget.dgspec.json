@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj": {}
+    "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj": {}
   },
   "projects": {
-    "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj": {
+    "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj",
+        "projectUniqueName": "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj",
         "projectName": "KeepMeAlive",
-        "projectPath": "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj",
+        "projectPath": "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\KeepMeAlive.csproj",
         "packagesPath": "C:\\Users\\awnov\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\awnov\\RiderProjects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\obj\\",
+        "outputPath": "C:\\Dev\\C#Projects\\KeepMeAlive\\KeepMeAliveSolo\\KeepMeAlive-Core\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\awnov\\AppData\\Roaming\\NuGet\\NuGet.Config"

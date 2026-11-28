@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KeepMeAlive.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+1a014fb9ab4b191df5cfea7cf0c71ed6d944300a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+6b0152a318294806eebd767d0e3b067b9894e738")]
 [assembly: System.Reflection.AssemblyProductAttribute("KeepMeAlive.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KeepMeAlive.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.2.0.0")]

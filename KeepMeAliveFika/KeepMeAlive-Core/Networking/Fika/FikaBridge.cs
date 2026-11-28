@@ -204,11 +204,12 @@ namespace KeepMeAlive.Networking.Fika
             SendPacket(ref packet);
         }
 
-        // The redeploying owner tells everyone: the corpse (null when none was made), where the body lay, where they come back.
+        // The redeploying owner tells everyone: the corpse (null when none was made), where the body lay, whether a belt stayed
+        // on the player, where they come back.
         public static void SendRedeployPacket(string playerId, EFT.InventoryLogic.Item corpseEquipment, JsonType.TransformSync[] bones,
-            UnityEngine.Vector3 spawn, float yaw, int livesRemaining)
+            bool keepBelt, UnityEngine.Vector3 spawn, float yaw, int livesRemaining)
         {
-            RevivalDebugLog.LogNetworkTrace($"Sending redeploy packet for {playerId} (corpse={corpseEquipment != null})");
+            RevivalDebugLog.LogNetworkTrace($"Sending redeploy packet for {playerId} (corpse={corpseEquipment != null}, keepBelt={keepBelt})");
             RedeployPacket packet = new()
             {
                 playerId = playerId,
@@ -217,6 +218,7 @@ namespace KeepMeAlive.Networking.Fika
                 spawnY = spawn.y,
                 spawnZ = spawn.z,
                 yaw = yaw,
+                keepBelt = keepBelt,
                 hasCorpse = corpseEquipment != null && bones != null,
                 equipment = corpseEquipment,
                 bones = BonesToFloats(bones)

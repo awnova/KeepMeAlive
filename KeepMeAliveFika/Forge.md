@@ -33,6 +33,11 @@ Use **Support** on a downed PMC to start a defibrillator revive. Hold to use the
 
 ![Defibrillator revive](https://github.com/awnova/KeepMeAlive/releases/download/v1.0.0/DefibRevive.Forge.webp)
 
+**Redeploy**  
+If you can't get to safety and no teammate can reach you, hold **R** while downed to redeploy. By default, this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband and dogtag; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
+
+![Redeploying after going down](https://github.com/awnova/KeepMeAlive/releases/download/v1.2.0/KMA-Redeploy.Forge.webp)
+
 **Team medical**  
 Help your teammates stay in the fight by treating their injuries, giving them medicine, or sharing food and water.
 
@@ -64,6 +69,7 @@ KeepMeAlive creates two config files the first time you start the server and a c
 | --- | --- | --- |
 | Self Revival Key | `F` | Hold while downed to try to revive yourself. |
 | Give Up Key | `Backspace` | Hold while downed to die right away. |
+| Redeploy Key | `R` | Hold while downed to redeploy. Only works if Redeploy is enabled in the server config. |
 | Enable Tinnitus Ring | On | Plays the ringing sound when you’re downed. Turn it off to mute it. |
 | Language | Auto | Language for on-screen text. Auto follows your game language. |
 
@@ -126,6 +132,14 @@ Each revive type has its own copy of these settings.
 | `ConsumeDefib` | Defib | Off | Consumes one defib charge per revive. |
 
 `Gameplay.StimItemIds` is a list of stim item IDs that the stim settings can use; the first one the reviver carries is used. Leave it empty to use the game’s Adrenaline stim.
+
+**Redeploy — `Gameplay.Redeploy`**
+
+Redeploy has the same revive settings as the other types, without the item requirements, plus:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `LoseBeltOnRedeploy` | Auto | What happens to a belt worn in the armband slot, such as a WTT PackNStrap belt. `On` leaves the belt and its contents on the corpse for anyone to loot, `Off` keeps it on the player, and `Auto` follows PackNStrap’s `loseArmbandOnDeath`: a belt lost on death stays on the corpse. Without PackNStrap, `Auto` follows SPT’s lost-on-death setting for the armband slot. A plain armband always stays with the player. |
 
 **Protection — `Gameplay.Protection`**
 

@@ -241,6 +241,12 @@ namespace KeepMeAlive.Gameplay.Downed
                     ClearTimers(st);
                     st.ClearReviveSession();
                     st.ClearSelfReviveInput();
+                    // A redeploy still waiting on the server would otherwise go ahead after the answer: Fika keeps the
+                    // extracted player in the world (lifted out of the map) until the raid ends, so it would strip the gear
+                    // the player is extracting with and teleport them back to a spawn. Lives the server already charged
+                    // don't matter any more; the server resets them at raid end.
+                    st.RedeployAttemptId++;
+                    st.ClearRedeployInput();
                     st.CooldownTimer = 0f;
                     st.InvulnerabilityTimer = 0f;
                     st.CriticalTimer = 0f;

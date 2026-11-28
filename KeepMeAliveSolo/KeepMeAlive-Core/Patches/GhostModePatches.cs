@@ -1,5 +1,6 @@
 //====================[ Imports ]====================
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EFT;
@@ -31,6 +32,16 @@ namespace KeepMeAlive.Patches
 
         [PatchPrefix]
         private static bool Prefix(IPlayer enemy) => !GhostMode.ShouldIgnore(enemy);
+    }
+
+    //====================[ GhostModeWarnPatch ]====================
+    internal class GhostModeWarnPatch : ModulePatch
+    {
+        //====================[ Patching ]====================
+        protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGroupWarnData), nameof(BotGroupWarnData.UpdateWarnTargets));
+
+        [PatchPostfix]
+        private static void Postfix(List<BotGroupEnemyInfo> __result) => GhostMode.RemoveGhostedWarnTargets(__result);
     }
 
     //====================[ GhostModeSAINPatch ]====================
