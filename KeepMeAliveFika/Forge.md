@@ -1,10 +1,10 @@
-**KeepMeAlive gives you a second chance after lethal damage.** Instead of dying outright, your PMC enters a timed critical state. You start each raid with **5 lives**. Crawl to safety and try to revive yourself, or let a teammate drag you to safety and revive you. Teammates can also help treat your injuries and share food or water while you’re alive.
+**KMA-Fika gives you a second chance after lethal damage.** Instead of dying outright, your PMC enters a timed critical state. You start each raid with **5 lives**. Crawl to safety and try to revive yourself, or let a teammate drag you to safety and revive you. Teammates can also help treat your injuries and share food or water while you’re alive.
 
 Based on the original revival mod by **KaikiNoodles** and **kobethuy**.
 
-> ***Fika** is required! This is the **Fika** version, built for co-op. Disable Fika’s built-in revive system in the server configuration; it conflicts with KeepMeAlive. Playing single-player without Fika? Use KeepMeAlive Solo instead. Don’t install both.*
+> ***Fika** is required! This is the **Fika** version, built for co-op. Disable Fika’s built-in revive system in the server configuration; it conflicts with KMA-Fika. Playing single-player without Fika? Use KMA-Solo instead. Don’t install both.*
 
-## KeepMeAlive {.tabset}
+## KMA-Fika {.tabset}
 
 ### Overview
 
@@ -60,7 +60,7 @@ Buy the defibrillator from Therapist. By default, it costs **200,000 roubles at 
 
 ### Configuration
 
-KeepMeAlive creates two config files the first time you start the server and a client:
+KMA-Fika creates two config files the first time you start the server and a client:
 
 * **Server:** `SPT_Runtime/user/mods/KeepMeAlive/config.json` contains shared gameplay settings. Restart the server after editing it.
 * **Client:** `BepInEx/config/com.keepmealive.fika.cfg` contains options that only affect your game.
@@ -190,7 +190,7 @@ Redeploy has its own copy of the revive settings, without the item requirements,
 
 1. Download the release.
 2. Drop the `BepInEx` and `SPT_Runtime` folders into your SPT installation, keeping the folder structure.
-3. Start the server and a client once to create the KeepMeAlive config files.
+3. Start the server and a client once to create the KMA-Fika config files.
 
 **Requires SPT 4.1.x.**
 

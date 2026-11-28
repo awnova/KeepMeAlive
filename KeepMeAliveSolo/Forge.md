@@ -1,10 +1,10 @@
-**KeepMeAlive Solo gives you a second chance after lethal damage.** Instead of dying outright, your PMC enters a timed critical state. You start each raid with **5 lives**. Crawl to safety and try to revive yourself before you bleed out.
+**KMA-Solo gives you a second chance after lethal damage.** Instead of dying outright, your PMC enters a timed critical state. You start each raid with **5 lives**. Crawl to safety and try to revive yourself before you bleed out.
 
 Based on the original revival mod by **KaikiNoodles** and **kobethuy**.
 
-> *This is the **solo** version, built for single-player SPT with no co-op. It has no teammate drag, teammate revive, defibrillator, or team medical. Playing with friends? Use the Fika version of KeepMeAlive instead. Don't install both.*
+> *This is the **solo** version, built for single-player SPT with no co-op. It has no teammate drag, teammate revive, defibrillator, or team medical. Playing with friends? Use KMA-Fika instead. Don't install both.*
 
-## KeepMeAlive Solo {.tabset}
+## KMA-Solo {.tabset}
 
 ### Overview
 
@@ -52,7 +52,7 @@ If there's no way out, hold **Backspace** for two seconds while downed to die ri
 
 ### Configuration
 
-KeepMeAlive creates two config files the first time you start the server and a client:
+KMA-Solo creates two config files the first time you start the server and a client:
 
 * **Server:** `SPT_Runtime/user/mods/KeepMeAlive/config.json` contains gameplay settings. Restart the server after editing it.
 * **Client:** `BepInEx/config/com.keepmealive.solo.cfg` contains options that only affect your game.
@@ -149,9 +149,9 @@ Redeploy has its own copy of the revive settings, without the item requirements,
 
 1. Download the release.
 2. Drop the `BepInEx` and `SPT_Runtime` folders into your SPT installation, keeping the folder structure.
-3. Start the server and a client once to create the KeepMeAlive config files.
+3. Start the server and a client once to create the KMA-Solo config files.
 
-**Requires SPT 4.1.x.** Don't run this alongside the Fika version of KeepMeAlive.
+**Requires SPT 4.1.x.** Don't run this alongside KMA-Fika.
 
 ### Credits
 
