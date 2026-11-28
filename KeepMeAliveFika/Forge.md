@@ -34,7 +34,7 @@ Use **Support** on a downed PMC to start a defibrillator revive. Hold to use the
 ![Defibrillator revive](https://github.com/awnova/KeepMeAlive/releases/download/v1.0.0/DefibRevive.Forge.webp)
 
 **Redeploy**  
-If you can't get to safety and no teammate can reach you, hold **R** while downed to redeploy. By default, this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband and dogtag; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
+If you can't get to safety and no teammate can reach you, hold **R** while downed to redeploy. By default, this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband, dogtag and special slots; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
 
 ![Redeploying after going down](https://github.com/awnova/KeepMeAlive/releases/download/v1.2.0/KMA-Redeploy.Forge.webp)
 
@@ -47,10 +47,12 @@ Help your teammates stay in the fight by treating their injuries, giving them me
 
 * **Choose your recovery rules:** Set how much health each revive restores, which injuries it treats, how long the revive takes, and whether it grants temporary invulnerability.
 * **Manage lives per raid:** Set the starting lives pool and the cost of each revive type.
+* **Redeploy:** Optionally let a downed player pay lives to come back at a spawn point, leaving their gear behind.
 * **Set the bleed-out window:** Choose how long a downed PMC has before the timer runs out.
 * **Allow headshots to be fatal:** Configure the chance that a headshot kills outright.
 * **Give up when rescue isn’t an option:** Hold `Backspace` for two seconds while downed.
 * **Adjust the crawl speed:** Set how fast you move while downed.
+* **Translate it:** On-screen text is localized, and you can add your own languages.
 
 #### The defibrillator
 
@@ -68,7 +70,7 @@ KeepMeAlive creates two config files the first time you start the server and a c
 | Setting | Default | Description |
 | --- | --- | --- |
 | Self Revival Key | `F` | Hold while downed to try to revive yourself. |
-| Give Up Key | `Backspace` | Hold while downed to die right away. |
+| Give Up Key | `Backspace` | Hold for two seconds while downed to die right away. |
 | Redeploy Key | `R` | Hold while downed to redeploy. Only works if Redeploy is enabled in the server config. |
 | Enable Tinnitus Ring | On | Plays the ringing sound when you’re downed. Turn it off to mute it. |
 | Language | Auto | Language for on-screen text. Auto follows your game language. |
@@ -135,10 +137,21 @@ Each revive type has its own copy of these settings.
 
 **Redeploy — `Gameplay.Redeploy`**
 
-Redeploy has the same revive settings as the other types, without the item requirements, plus:
+Redeploy has its own copy of the revive settings, without the item requirements, and its own defaults:
 
 | Setting | Default | Description |
 | --- | --- | --- |
+| `Enabled` | Off | Turns redeploy on or off. |
+| `HoldSeconds` | 3 | How long you hold the redeploy key. |
+| `LivesCost` | 1 | Lives spent by the redeploy. |
+| `AllowInsufficientLives` | Off | Lets a redeploy go ahead with fewer lives than its cost, spending the rest. |
+| `RestoreBodyParts`, `RestorePercent` | On, 100% | Health restored to every body part. |
+| `RemoveLightBleeds`, `RemoveHeavyBleeds` | On | Stops light and heavy bleeds. |
+| `RemoveLegFractures`, `RemoveArmFractures` | On | Fixes leg and arm fractures. |
+| `InvulnerabilityDurationSeconds` | 10 | Protection from damage after redeploying, in seconds. |
+| `InvulnerabilitySpeedPercent` | 100 | Movement speed during protection; 100 is normal speed. |
+| `CooldownSeconds` | 0 | Cooldown after redeploying. |
+| `ApplyContusionOnRevive`, `ApplyPainOnRevive` | Off | Contusion and pain after redeploying. |
 | `LoseBeltOnRedeploy` | Auto | What happens to a belt worn in the armband slot, such as a WTT PackNStrap belt. `On` leaves the belt and its contents on the corpse for anyone to loot, `Off` keeps it on the player, and `Auto` follows PackNStrap’s `loseArmbandOnDeath`: a belt lost on death stays on the corpse. Without PackNStrap, `Auto` follows SPT’s lost-on-death setting for the armband slot. A plain armband always stays with the player. |
 
 **Protection — `Gameplay.Protection`**
@@ -178,6 +191,8 @@ Redeploy has the same revive settings as the other types, without the item requi
 1. Download the release.
 2. Drop the `BepInEx` and `SPT_Runtime` folders into your SPT installation, keeping the folder structure.
 3. Start the server and a client once to create the KeepMeAlive config files.
+
+**Requires SPT 4.1.x.**
 
 **Required dependency:** [Fika](https://github.com/project-fika) on the server, headless host, and every co-op client.
 

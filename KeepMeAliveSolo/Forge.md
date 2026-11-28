@@ -19,12 +19,12 @@ While downed you can still crawl, at **50%** of your normal speed by default. Ge
 ![Crawling to safety](https://github.com/awnova/KeepMeAlive/releases/download/v1.1.0/KMA-SoloCrawl.Forge.webp)
 
 **Self-revive**  
-Find a spot to hide, then hold **F** to revive yourself. Your PMC uses a stim during the hold. By default this takes **8 seconds** and uses **1 life**. When it finishes you get back up with part of your health restored, heavy bleeds stopped, and a short window of reduced damage and slower movement.
+Find a spot to hide, then hold **F** to revive yourself. Your PMC uses a stim during the hold. By default this takes **8 seconds** and uses **1 life**. When it finishes you get back up with part of your health restored, heavy bleeds stopped, and a short window where you take no damage but move slower.
 
 ![Reviving and standing up](https://github.com/awnova/KeepMeAlive/releases/download/v1.1.0/KMA-Revive.Forge.webp)
 
 **Redeploy**  
-If you can't find a safe spot to hide, hold **R** while downed to redeploy. By default this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband and dogtag; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
+If you can't find a safe spot to hide, hold **R** while downed to redeploy. By default this takes **3 seconds** and uses **1 life**. When it finishes you return at the nearest player spawn point with full health, and your gear stays on a lootable corpse where you went down. You keep your secure container, melee weapon, armband, dogtag and special slots; a PackNStrap belt follows the server's `LoseBeltOnRedeploy` setting. Redeploy is off by default.
 
 ![Redeploying after going down](https://github.com/awnova/KeepMeAlive/releases/download/v1.2.0/KMA-Redeploy.Forge.webp)
 
@@ -43,6 +43,7 @@ If there's no way out, hold **Backspace** for two seconds while downed to die ri
 
 * **Choose your recovery rules:** Set how much health each revive restores, which injuries it treats, how long the revive takes, and whether it grants temporary invulnerability.
 * **Manage lives per raid:** Set the starting lives pool and the cost of a revive.
+* **Redeploy:** Optionally let a downed PMC pay lives to come back at a spawn point, leaving their gear behind.
 * **Set the bleed-out window:** Choose how long a downed PMC has before the timer runs out.
 * **Allow headshots to be fatal:** Configure the chance that a headshot kills outright.
 * **Require a stim:** Optionally make self-revive need a stim in your inventory, and optionally use it up.
@@ -114,10 +115,21 @@ The tables below show the server settings, their defaults, and what they control
 
 **Redeploy — `Gameplay.Redeploy`**
 
-Redeploy has the same settings as `Gameplay.Self`, without the stim requirements, plus:
+Redeploy has its own copy of the revive settings, without the item requirements, and its own defaults:
 
 | Setting | Default | Description |
 | --- | --- | --- |
+| `Enabled` | Off | Turns redeploy on or off. |
+| `HoldSeconds` | 3 | How long you hold the redeploy key. |
+| `LivesCost` | 1 | Lives spent by the redeploy. |
+| `AllowInsufficientLives` | Off | Lets a redeploy go ahead with fewer lives than its cost, spending the rest. |
+| `RestoreBodyParts`, `RestorePercent` | On, 100% | Health restored to every body part. |
+| `RemoveLightBleeds`, `RemoveHeavyBleeds` | On | Stops light and heavy bleeds. |
+| `RemoveLegFractures`, `RemoveArmFractures` | On | Fixes leg and arm fractures. |
+| `InvulnerabilityDurationSeconds` | 10 | Protection from damage after redeploying, in seconds. |
+| `InvulnerabilitySpeedPercent` | 100 | Movement speed during protection; 100 is normal speed. |
+| `CooldownSeconds` | 0 | Cooldown after redeploying. |
+| `ApplyContusionOnRevive`, `ApplyPainOnRevive` | Off | Contusion and pain after redeploying. |
 | `LoseBeltOnRedeploy` | Auto | What happens to a belt worn in the armband slot, such as a WTT PackNStrap belt. `On` leaves the belt and its contents on the corpse, `Off` keeps it on you, and `Auto` follows PackNStrap’s `loseArmbandOnDeath`: a belt you would lose on death stays on the corpse. Without PackNStrap, `Auto` follows SPT’s lost-on-death setting for the armband slot. A plain armband always stays with you. |
 
 **Protection — `Gameplay.Protection`**
