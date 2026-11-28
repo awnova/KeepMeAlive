@@ -460,7 +460,7 @@ namespace KeepMeAlive.Gameplay.Downed
                     Hud.SetInputBlocked(false);
                 }
                 BodyInteractableRuntime.Remove(player.ProfileId);
-                DeathMode.ForceBleedout(player);
+                DeathMode.ForceBleedout(player, gaveUp);
             }
         }
 

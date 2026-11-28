@@ -410,7 +410,7 @@ namespace KeepMeAlive.Gameplay.Downed
                 {
                     Hud.SetInputBlocked(false);
                 }
-                DeathMode.ForceBleedout(player);
+                DeathMode.ForceBleedout(player, gaveUp);
             }
         }
 

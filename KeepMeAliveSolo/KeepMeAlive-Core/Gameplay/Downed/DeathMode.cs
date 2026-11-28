@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using EFT;
+using EFT.Ballistics;
 using EFT.HealthSystem;
+using HarmonyLib;
 using UnityEngine;
 
 namespace KeepMeAlive.Gameplay.Downed
@@ -28,6 +30,12 @@ namespace KeepMeAlive.Gameplay.Downed
             LastLogTime.Clear();
             HeadshotRollCache.Clear();
         }
+
+        // Both are protected on the game's Player; only a hit sets them.
+        private static readonly AccessTools.FieldRef<Player, IPlayer> LastAggressorRef =
+            AccessTools.FieldRefAccess<Player, IPlayer>("LastAggressor");
+        private static readonly AccessTools.FieldRef<Player, DamageInfo> LastDamageInfoRef =
+            AccessTools.FieldRefAccess<Player, DamageInfo>("LastDamageInfo");
 
         //====================[ Core Rules ]====================
         // Returns true to block death (enter/keep critical/invuln), false to allow death.
@@ -175,7 +183,7 @@ namespace KeepMeAlive.Gameplay.Downed
         }
 
         // Force the player to die now (end of critical bleed-out or give-up).
-        public static void ForceBleedout(Player player)
+        public static void ForceBleedout(Player player, bool gaveUp)
         {
             if (player is null) return;
 
@@ -206,14 +214,24 @@ namespace KeepMeAlive.Gameplay.Downed
 
                 var chest = hc.BodyState[EBodyPart.Chest].Health;
                 hc.BodyState[EBodyPart.Chest].Health = new HealthValue(0f, chest.Maximum, 0f);
-                hc.Kill(st.PlayerDamageType);
+                var cause = gaveUp ? GiveUpCause(player, st.PlayerDamageType) : st.PlayerDamageType;
+                hc.Kill(cause);
 
-                Plugin.LogSource.LogInfo($"[DeathMode] {id} has died (forced bleedout).");
+                Plugin.LogSource.LogInfo($"[DeathMode] {id} has died (forced bleedout, gaveUp={gaveUp}, cause={cause}).");
             }
             catch (Exception ex)
             {
                 Plugin.LogSource.LogError($"[DeathMode] ForceBleedout error: {ex.Message}");
             }
+        }
+
+        // Giving up on a bleed that a shot or grenade fragment started reports that hit, not the bleed. Only hits set
+        // LastDamageInfo and LastAggressor, so the bleed ticks since have not overwritten them.
+        private static EDamageType GiveUpCause(Player player, EDamageType downedBy)
+        {
+            if (!downedBy.IsBleeding() || LastAggressorRef(player) == null) return downedBy;
+            var hit = LastDamageInfoRef(player).DamageType;
+            return hit.IsWeaponInduced() || hit == EDamageType.GrenadeFragment ? hit : downedBy;
         }
     }
 }
