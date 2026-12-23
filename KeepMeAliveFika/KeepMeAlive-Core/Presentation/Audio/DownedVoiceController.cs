@@ -89,26 +89,12 @@ namespace KeepMeAlive.Presentation.Audio
         //====================[ Game Internals ]====================
         // BaseSpeaker._importance: what BaseSpeaker.Play compares a new phrase against while the speaker is busy.
         // PlayDirect keeps the last value, so I set it for each sound.
-        private static readonly AccessTools.FieldRef<BaseSpeaker, int> Importance =
-            AccessTools.FieldRefAccess<BaseSpeaker, int>("_importance");
         // Player._speechSource: the speech source if one is up (the SpeechSource getter would create one).
-        private static readonly AccessTools.FieldRef<Player, BetterSource> SpeechSource =
-            AccessTools.FieldRefAccess<Player, BetterSource>("_speechSource");
 
         // SpatialAudioSystem's per-player sound container (all of a player's sources, occluded together) and
         // occlusion processor, by IPlayer.Id.
-        private static readonly AccessTools.FieldRef<SpatialAudioSystem, Dictionary<int, AudioSourceContainer>> PlayerContainers =
-            AccessTools.FieldRefAccess<SpatialAudioSystem, Dictionary<int, AudioSourceContainer>>("_registeredPlayerContainers");
-        private static readonly AccessTools.FieldRef<SpatialAudioSystem, Dictionary<int, SoundOcclusionProcessor>> PlayerProcessors =
-            AccessTools.FieldRefAccess<SpatialAudioSystem, Dictionary<int, SoundOcclusionProcessor>>("_registeredPlayerProcessors");
-        private static readonly AccessTools.FieldRef<SoundOcclusionProcessor, SpatialAudioOccluder> Occluder =
-            AccessTools.FieldRefAccess<SoundOcclusionProcessor, SpatialAudioOccluder>("_occluder");
-        private static readonly AccessTools.FieldRef<SpatialAudioOccluder, bool> OccluderDisposed =
-            AccessTools.FieldRefAccess<SpatialAudioOccluder, bool>("_isDisposed");
 
         // BetterSource.PreOcclusionVolume: the source's volume before occlusion (base volume x the clip's).
-        private static readonly AccessTools.FieldRef<BetterSource, float> PreOcclusionVolume =
-            AccessTools.FieldRefAccess<BetterSource, float>("PreOcclusionVolume");
         // The main mixer's exposed volume parameter, the one the tinnitus ring ducks (AudioMixerDataContainer).
         private const string MainMixerVolumeParam = "MainVolume";
 
@@ -308,7 +294,7 @@ namespace KeepMeAlive.Presentation.Audio
         {
             try
             {
-                var source = SpeechSource(player);
+                var source = player._speechSource;
                 if (source != null) source.Stop();
                 player.Speaker.Shut();
                 if (!player.IsYourPlayer) return;
@@ -359,7 +345,7 @@ namespace KeepMeAlive.Presentation.Audio
             if (speaker == null || !RMSession.TryGetPlayerState(player.ProfileId, out var st) || !st.KillOverride) return false;
             if (speaker.Busy)
             {
-                Importance(speaker) = int.MaxValue;
+                speaker._importance = int.MaxValue;
                 vocalize = true;
             }
             return true;
@@ -488,7 +474,7 @@ namespace KeepMeAlive.Presentation.Audio
             try
             {
                 speaker.PlayDirect(trigger, pick);
-                Importance(speaker) = importance ?? bank.Importance;
+                speaker._importance = importance ?? bank.Importance;
                 if (RevivalDebugLog.IsDebugLogsEnabled)
                     RevivalDebugLog.LogDebug($"[DownedVoice] {player.ProfileId} {trigger} #{pick} ({DescribeOcclusion(player)})");
                 return true;
@@ -527,7 +513,7 @@ namespace KeepMeAlive.Presentation.Audio
         {
             if (!MonoBehaviourSingleton<SpatialAudioSystem>.Instantiated) return null;
             var system = MonoBehaviourSingleton<SpatialAudioSystem>.Instance;
-            return PlayerContainers(system).TryGetValue(player.Id, out var container) ? container : null;
+            return system._registeredPlayerContainers.TryGetValue(player.Id, out var container) ? container : null;
         }
 
         //====================[ Diagnostics ]====================
@@ -536,14 +522,14 @@ namespace KeepMeAlive.Presentation.Audio
         {
             if (!MonoBehaviourSingleton<SpatialAudioSystem>.Instantiated) return "no audio system";
             var system = MonoBehaviourSingleton<SpatialAudioSystem>.Instance;
-            if (!PlayerProcessors(system).TryGetValue(player.Id, out var processor) || processor == null) return "no processor";
-            var occluder = Occluder(processor);
+            if (!system._registeredPlayerProcessors.TryGetValue(player.Id, out var processor) || processor == null) return "no processor";
+            var occluder = processor._occluder;
             if (occluder == null) return "no occluder";
             var container = GetContainer(player);
             string at = container != null ? $"{container.CurrentPosition.y - player.Transform.position.y:F2} m up" : "?";
             // The game disposes a player's occluder when their last speech source is released (the container is not
             // long-term), after which their sounds get no occlusion updates at all.
-            return $"occluder {(OccluderDisposed(occluder) ? "DISPOSED" : "live")}, obstruction {occluder.ObstructionEffect:F2}, " +
+            return $"occluder {(occluder._isDisposed ? "DISPOSED" : "live")}, obstruction {occluder.ObstructionEffect:F2}, " +
                    $"propagation {occluder.PropagationEffect:F2}, occlusion {occluder.OcclusionEffect:F2}, from {at}";
         }
 
@@ -564,7 +550,7 @@ namespace KeepMeAlive.Presentation.Audio
             if (player == null) yield break;
             try
             {
-                var source = SpeechSource(player);
+                var source = player._speechSource;
                 string who = player.IsYourPlayer ? "me" : "remote";
                 string clipName = clip.Clip != null ? clip.Clip.name : "?";
                 if (source == null)
@@ -573,7 +559,7 @@ namespace KeepMeAlive.Presentation.Audio
                     yield break;
                 }
 
-                var audio = source.source1;
+                var audio = source.Source1;
                 float duck = float.NaN;
                 if (MonoBehaviourSingleton<BetterAudio>.Instantiated)
                     MonoBehaviourSingleton<BetterAudio>.Instance.Master.GetFloat(MainMixerVolumeParam, out duck);
@@ -581,7 +567,7 @@ namespace KeepMeAlive.Presentation.Audio
 
                 RevivalDebugLog.LogDebug(
                     $"[DownedVoice:trace] {who} {player.ProfileId} {clipName}: clip vol {clip.Volume:F2} falloff {clip.Falloff} | " +
-                    $"source vol {audio.volume:F3} (pre-occlusion {PreOcclusionVolume(source):F3} x occlusion {source.OcclusionVolumeFactor:F2}) " +
+                    $"source vol {audio.volume:F3} (pre-occlusion {source._preEffectsVolume:F3} x occlusion {source.OcclusionVolumeFactor:F2}) " +
                     $"playing {audio.isPlaying} mute {audio.mute} blend {audio.spatialBlend:F1} maxDist {audio.maxDistance:F0} dist {distance:F1} | " +
                     $"mixer '{(audio.outputAudioMixerGroup != null ? audio.outputAudioMixerGroup.name : "none")}' main {duck:F1} dB | {DescribeOcclusion(player)}");
             }

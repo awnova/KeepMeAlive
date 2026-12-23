@@ -79,10 +79,10 @@ namespace KeepMeAlive.Animation.Hands.DefibHands
             {
                 var row = (JArray)frames[i];
                 if (row.Count != 2 * FloatsPerHand) throw new InvalidDataException("bad frame " + i);
-                track._frames[i] = row.ToObject<float[]>();
+                track._frames[i] = EmbeddedData.ReadArray(row, value => (float)value);
             }
 
-            track.FingerBones = doc["fingerBones"].ToObject<string[]>();
+            track.FingerBones = EmbeddedData.ReadArray(doc["fingerBones"], value => (string)value);
             var fingers = (JArray)doc["fingers"];
             if (fingers.Count != frames.Count) throw new InvalidDataException("finger track length");
             track._fingers = new Quaternion[fingers.Count][][];

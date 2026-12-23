@@ -163,7 +163,8 @@ namespace KeepMeAlive.Presentation.Audio
                 StopActiveBeat();
 
                 var position = betterAudio.ListenerTransform != null ? betterAudio.ListenerTransform.position : Vector3.zero;
-                _activeSource = betterAudio.PlayAtPoint(position, clip, 0f, BeatGroup, 50);
+                var options = PlayOptions.Default.Clone();
+                _activeSource = betterAudio.PlayAtPoint(position, clip, BeatGroup, 50, ref options, 0f);
                 _activeSource?.EnableStereo(true);
             }
             catch (Exception ex)

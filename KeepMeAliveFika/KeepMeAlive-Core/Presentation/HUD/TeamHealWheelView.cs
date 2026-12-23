@@ -121,7 +121,7 @@ namespace KeepMeAlive.Presentation.HUD
             _font = font;
             _times = font.HasCharacter('×') ? "×" : "x";
 
-            _root = new GameObject("TeamHealWheel", typeof(RectTransform));
+            _root = new GameObject("TeamHealWheel", [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()]);
             _root.transform.SetParent(layer, false);
             _root.transform.SetAsFirstSibling();
             Stretch((RectTransform)_root.transform);
@@ -362,7 +362,8 @@ namespace KeepMeAlive.Presentation.HUD
                 try
                 {
                     _itemIcon = ItemViewFactory.LoadItemIcon(item);
-                    _unbind = _itemIcon.Changed.Bind(ApplyItemSprite);
+                    var unbind = _itemIcon.Changed.Bind(ApplyItemSprite);
+                    _unbind = unbind.Invoke;
                 }
                 catch (Exception ex)
                 {
@@ -461,7 +462,7 @@ namespace KeepMeAlive.Presentation.HUD
 
         private static T NewChild<T>(Transform parent, string name) where T : Graphic
         {
-            var go = new GameObject(name, typeof(RectTransform));
+            var go = new GameObject(name, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()]);
             go.transform.SetParent(parent, false);
             var graphic = go.AddComponent<T>();
             graphic.raycastTarget = false;
@@ -472,7 +473,7 @@ namespace KeepMeAlive.Presentation.HUD
 
         private static RectTransform NewRect(Transform parent, string name)
         {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            var rect = new GameObject(name, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()]).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = Vector2.zero;

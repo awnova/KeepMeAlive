@@ -32,10 +32,6 @@ namespace KeepMeAlive.Gameplay.Downed
         }
 
         // Both are protected on the game's Player; only a hit sets them.
-        private static readonly AccessTools.FieldRef<Player, IPlayer> LastAggressorRef =
-            AccessTools.FieldRefAccess<Player, IPlayer>("LastAggressor");
-        private static readonly AccessTools.FieldRef<Player, DamageInfo> LastDamageInfoRef =
-            AccessTools.FieldRefAccess<Player, DamageInfo>("LastDamageInfo");
 
         //====================[ Core Rules ]====================
         // Returns true to block death (enter/keep critical/invuln), false to allow death.
@@ -238,8 +234,8 @@ namespace KeepMeAlive.Gameplay.Downed
         // LastDamageInfo and LastAggressor, so the bleed ticks since have not overwritten them.
         private static EDamageType GiveUpCause(Player player, EDamageType downedBy)
         {
-            if (!downedBy.IsBleeding() || LastAggressorRef(player) == null) return downedBy;
-            var hit = LastDamageInfoRef(player).DamageType;
+            if (!downedBy.IsBleeding() || player.LastAggressor == null) return downedBy;
+            var hit = player.LastDamageInfo.DamageType;
             return hit.IsWeaponInduced() || hit == EDamageType.GrenadeFragment ? hit : downedBy;
         }
     }

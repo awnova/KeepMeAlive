@@ -126,7 +126,9 @@ namespace KeepMeAlive.Gameplay.Medical
                 : null;
         }
 
-        // The use time EFT reads inside that call (HealthEffectsComponent.UseTime), scaled for a team heal.
+        public static bool IsApplyingTeamHeal => _inMedEffect != null;
+
+        // The use time EFT reads inside DoMedEffect, scaled for a team heal.
         public static float Scale(float useTime)
         {
             if (_inMedEffect == null) return useTime;

@@ -36,7 +36,7 @@ namespace KeepMeAlive.Animation.Hands
 
         private static Hand ReadHand(JObject hand)
         {
-            var bones = ((JArray)hand["bones"]).ToObject<string[]>();
+            var bones = EmbeddedData.ReadArray(hand["bones"], value => (string)value);
             var pose = (JArray)hand["pose"];
             if (bones.Length == 0 || pose.Count != bones.Length) throw new InvalidDataException("finger track length");
             var rotations = new Quaternion[bones.Length];

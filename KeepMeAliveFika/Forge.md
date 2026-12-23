@@ -192,9 +192,9 @@ Redeploy has its own copy of the revive settings, without the item requirements,
 2. Drop the `BepInEx` and `SPT_Runtime` folders into your SPT installation, keeping the folder structure.
 3. Start the server and a client once to create the KMA-Fika config files.
 
-**Requires SPT 4.1.x.**
+**Requires SPT 5.0.x.**
 
-**Required dependency:** [Fika](https://github.com/project-fika) on the server, headless host, and every co-op client.
+**Required dependency:** [Fika 3.0.x](https://github.com/project-fika) on the server, headless host, and every co-op client.
 
 ### Credits
 

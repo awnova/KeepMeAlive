@@ -69,15 +69,9 @@ namespace KeepMeAlive.Presentation.Audio
         //====================[ Game Internals ]====================
         // BaseSpeaker._importance: what BaseSpeaker.Play compares a new phrase against while the speaker is busy.
         // PlayDirect keeps the last value, so set it for each sound.
-        private static readonly AccessTools.FieldRef<BaseSpeaker, int> Importance =
-            AccessTools.FieldRefAccess<BaseSpeaker, int>("_importance");
         // Player._speechSource: the speech source if one is up (the SpeechSource getter would create one).
-        private static readonly AccessTools.FieldRef<Player, BetterSource> SpeechSource =
-            AccessTools.FieldRefAccess<Player, BetterSource>("_speechSource");
 
         // BetterSource.PreOcclusionVolume: the source's volume before occlusion (base volume x the clip's).
-        private static readonly AccessTools.FieldRef<BetterSource, float> PreOcclusionVolume =
-            AccessTools.FieldRefAccess<BetterSource, float>("PreOcclusionVolume");
         // The main mixer's exposed volume parameter, the one the tinnitus ring ducks (AudioMixerDataContainer).
         private const string MainMixerVolumeParam = "MainVolume";
 
@@ -251,7 +245,7 @@ namespace KeepMeAlive.Presentation.Audio
         {
             try
             {
-                var source = SpeechSource(player);
+                var source = player._speechSource;
                 if (source != null) source.Stop();
                 player.Speaker.Shut();
                 if (!player.IsYourPlayer) return;
@@ -298,7 +292,7 @@ namespace KeepMeAlive.Presentation.Audio
             if (speaker == null || !RMSession.TryGetPlayerState(player.ProfileId, out var st) || !st.KillOverride) return false;
             if (speaker.Busy)
             {
-                Importance(speaker) = int.MaxValue;
+                speaker._importance = int.MaxValue;
                 vocalize = true;
             }
             return true;
@@ -389,7 +383,7 @@ namespace KeepMeAlive.Presentation.Audio
             try
             {
                 speaker.PlayDirect(trigger, pick);
-                Importance(speaker) = importance ?? bank.Importance;
+                speaker._importance = importance ?? bank.Importance;
                 if (RevivalDebugLog.IsDebugLogsEnabled)
                     RevivalDebugLog.LogDebug($"[DownedVoice] {player.ProfileId} {trigger} #{pick}");
                 return true;
@@ -416,7 +410,7 @@ namespace KeepMeAlive.Presentation.Audio
             if (player == null) yield break;
             try
             {
-                var source = SpeechSource(player);
+                var source = player._speechSource;
                 string clipName = clip.Clip != null ? clip.Clip.name : "?";
                 if (source == null)
                 {
@@ -424,7 +418,7 @@ namespace KeepMeAlive.Presentation.Audio
                     yield break;
                 }
 
-                var audio = source.source1;
+                var audio = source.Source1;
                 float duck = float.NaN;
                 if (MonoBehaviourSingleton<BetterAudio>.Instantiated)
                     MonoBehaviourSingleton<BetterAudio>.Instance.Master.GetFloat(MainMixerVolumeParam, out duck);
@@ -432,7 +426,7 @@ namespace KeepMeAlive.Presentation.Audio
 
                 RevivalDebugLog.LogDebug(
                     $"[DownedVoice:trace] {player.ProfileId} {clipName}: clip vol {clip.Volume:F2} falloff {clip.Falloff} | " +
-                    $"source vol {audio.volume:F3} (pre-occlusion {PreOcclusionVolume(source):F3} x occlusion {source.OcclusionVolumeFactor:F2}) " +
+                    $"source vol {audio.volume:F3} (pre-occlusion {source._preEffectsVolume:F3} x occlusion {source.OcclusionVolumeFactor:F2}) " +
                     $"playing {audio.isPlaying} mute {audio.mute} blend {audio.spatialBlend:F1} maxDist {audio.maxDistance:F0} dist {distance:F1} | " +
                     $"mixer '{(audio.outputAudioMixerGroup != null ? audio.outputAudioMixerGroup.name : "none")}' main {duck:F1} dB");
             }

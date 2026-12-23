@@ -64,7 +64,6 @@ namespace KeepMeAlive.Configuration
             {
                 Hud.RefreshText();
                 FikaOverlayController.RefreshText();
-                PostReviveEffects.RefreshCooldownEffectName();
             };
         }
     }

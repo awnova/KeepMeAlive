@@ -1,3 +1,4 @@
+using System;
 //====================[ Imports ]====================
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ namespace KeepMeAlive.Presentation.HUD
     // A flat ring sector drawn as a mesh around its rect's pivot: inner and outer radius, and a start angle and sweep in
     // degrees measured clockwise from straight up (the wheel's slot convention). Inner radius 0 and a 360 degree sweep
     // make a disc. Used for the wheel's segments, the highlighted segment's wash and green rim, and the hub.
-    internal sealed class WheelSegmentGraphic : MaskableGraphic
+    internal sealed class WheelSegmentGraphic(IntPtr pointer) : MaskableGraphic(pointer)
     {
         // About one quad per 2 degrees keeps the 340 px outer edge smooth at 4K.
         private const float DegreesPerStep = 2f;
@@ -26,7 +27,7 @@ namespace KeepMeAlive.Presentation.HUD
             SetVerticesDirty();
         }
 
-        protected override void OnPopulateMesh(VertexHelper vh)
+        public override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             if (_outer <= _inner || _sweep <= 0f) return;
@@ -61,7 +62,7 @@ namespace KeepMeAlive.Presentation.HUD
     //====================[ WheelPointerGraphic ]====================
     // The small triangle inside the hub's edge that shows where the pointer is aimed: its tip at one radius, its base at a
     // smaller one, spread a few degrees either side.
-    internal sealed class WheelPointerGraphic : MaskableGraphic
+    internal sealed class WheelPointerGraphic(IntPtr pointer) : MaskableGraphic(pointer)
     {
         private float _angle, _tip, _base, _halfSpread;
 
@@ -76,7 +77,7 @@ namespace KeepMeAlive.Presentation.HUD
             SetVerticesDirty();
         }
 
-        protected override void OnPopulateMesh(VertexHelper vh)
+        public override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             if (_tip <= 0f) return;

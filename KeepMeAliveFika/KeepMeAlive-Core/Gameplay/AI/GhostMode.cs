@@ -232,7 +232,7 @@ namespace KeepMeAlive.Gameplay.AI
 
                 try
                 {
-                    g.RemoveEnemy(player, EBotEnemyCause.initial);
+                    g.RemoveInfo(player);
                     if (!restoreList.Contains(g)) restoreList.Add(g);
                     removedGroups++;
                 }
@@ -344,7 +344,7 @@ namespace KeepMeAlive.Gameplay.AI
         private static readonly HashSet<string> _warnSkipLogged = new();
 
         // Takes ghosted players off a boss group's warn targets, before the group warns them or sends bots to look.
-        public static void RemoveGhostedWarnTargets(List<BotGroupEnemyInfo> targets)
+        public static void RemoveGhostedWarnTargets(Il2CppSystem.Collections.Generic.List<BotGroupEnemyInfo> targets)
         {
             if (_ghostedPlayers.Count == 0 || targets == null) return;
 
@@ -479,14 +479,15 @@ namespace KeepMeAlive.Gameplay.AI
 
                     try
                     {
-                        if (g.AddEnemy(player, EBotEnemyCause.initial))
+                        g.BotGroupHostility.AddEnemyAction(player, new BotGroupEnemyInfo(player, g));
+                        if (g.Enemies.ContainsKey(player))
                         {
                             addedGroups++;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Plugin.LogSource.LogWarning($"[GhostMode] g.AddEnemy error: {ex.Message}");
+                        Plugin.LogSource.LogWarning($"[GhostMode] enemy restore error: {ex.Message}");
                     }
                 }
 

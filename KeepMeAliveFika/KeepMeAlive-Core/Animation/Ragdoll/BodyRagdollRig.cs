@@ -12,7 +12,7 @@ namespace KeepMeAlive.Animation.Ragdoll
         //====================[ Contact Colliders ]====================
         // Adds a ground-contact copy without changing the hit collider, symmetrizing left/right limb capsules
         // (EFT's prefab has a thicker/longer capsule on RCalf than LCalf and different centers on LForearm/RForearm).
-        private static Collider AddContact(Rigidbody body, EBodyPartColliderType part, PhysicMaterial material, Session session)
+        private static Collider AddContact(Rigidbody body, EBodyPartColliderType part, PhysicsMaterial material, Session session)
         {
             var host = new GameObject(ContactObjectName) { layer = LayersMaskController.ShellsLayer };
             host.transform.SetParent(body.transform, false);
@@ -99,7 +99,7 @@ namespace KeepMeAlive.Animation.Ragdoll
             (EBodyPartColliderType.RightForearm, -0.17f, 0.28f, 0.04f)
         };
 
-        private static void AddLimbSpacers(Session session, PhysicMaterial material)
+        private static void AddLimbSpacers(Session session, PhysicsMaterial material)
         {
             int layer = LayerMask.NameToLayer("CullingMask");
             if (layer < 0) return;
@@ -143,18 +143,18 @@ namespace KeepMeAlive.Animation.Ragdoll
 
         // Ground grip for the limbs, from GroundFriction (sliding friction decelerates at mu * g).
         // Uses Maximum friction combine so low-friction floor meshes do not halve the ragdoll's ground traction.
-        private static PhysicMaterial ContactMaterial()
+        private static PhysicsMaterial ContactMaterial()
         {
             if (_contactMaterial == null)
             {
                 const float mu = GroundFriction / 9.81f;
-                _contactMaterial = new PhysicMaterial("KMA_RagdollContact")
+                _contactMaterial = new PhysicsMaterial("KMA_RagdollContact")
                 {
                     dynamicFriction = mu,
                     staticFriction = mu * 1.15f,
                     bounciness = 0f,
-                    bounceCombine = PhysicMaterialCombine.Minimum,
-                    frictionCombine = PhysicMaterialCombine.Maximum
+                    bounceCombine = PhysicsMaterialCombine.Minimum,
+                    frictionCombine = PhysicsMaterialCombine.Maximum
                 };
             }
             return _contactMaterial;

@@ -1,7 +1,7 @@
 //====================[ Imports ]====================
 using EFT.CameraControl;
-using Newtonsoft.Json;
-using SPT.Common.Http;
+using System.Text.Json;
+using SPTushonka.Common.Http;
 using UnityEngine;
 
 namespace KeepMeAlive.Utilities
@@ -12,6 +12,8 @@ namespace KeepMeAlive.Utilities
     internal static class ModUtils
     {
         //====================[ Network / HTTP ]====================
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
         private class SptEnvelope<T>
         {
             public T data { get; set; }
@@ -23,17 +25,17 @@ namespace KeepMeAlive.Utilities
         // Returns the server response and propagates transport or parsing exceptions to the caller.
         public static T ServerRoute<T>(string url, object data = default)
         {
-            string jsonReq = JsonConvert.SerializeObject(data);
+            string jsonReq = JsonSerializer.Serialize(data, JsonOptions);
             string jsonRes = RequestHandler.PostJson(url, jsonReq);
 
-            var envelope = JsonConvert.DeserializeObject<SptEnvelope<T>>(jsonRes);
+            var envelope = JsonSerializer.Deserialize<SptEnvelope<T>>(jsonRes, JsonOptions);
             if (envelope != null && envelope.data != null)
             {
                 return envelope.data;
             }
 
             // Fallback: response was already unwrapped (plain JSON).
-            return JsonConvert.DeserializeObject<T>(jsonRes);
+            return JsonSerializer.Deserialize<T>(jsonRes, JsonOptions);
         }
 
         //====================[ Camera ]====================

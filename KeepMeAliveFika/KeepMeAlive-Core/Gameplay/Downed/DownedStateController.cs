@@ -226,7 +226,7 @@ namespace KeepMeAlive.Gameplay.Downed
 
                 if (DownedDragController.IsLocalDragging)
                     DownedDragController.StopDrag(local, "coop-game-extract");
-                if (local.CurrentState is CrouchHoldState hold)
+                if (local.CurrentState?.TryCast<CrouchHoldState>() is { } hold)
                     hold.Cancel();
 
                 ExternalInputOwners.ReleaseAll("extract");

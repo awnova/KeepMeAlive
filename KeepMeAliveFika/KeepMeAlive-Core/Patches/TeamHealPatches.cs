@@ -1,38 +1,55 @@
-//====================[ Imports ]====================
+using System;
 using System.Reflection;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
+using UnityEngine;
 
 namespace KeepMeAlive.Patches
 {
-    //====================[ Team Heal Med-Effect Patches ]====================
-    // DoMedEffect is where a team-heal item's use starts on the patient's machine (TeamHealPatient): the prefix marks the
-    // call, the UseTime getter scales the use time inside it, the postfix answers the healer with the effect it made, and
-    // the finalizer ends the mark whatever happened. Med-use durations read UseTime directly or through UseTimeFor(bodyPart),
-    // which builds on it.
     internal class TeamHealDoMedEffectPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod() =>
             AccessTools.Method(typeof(ActiveHealthController), nameof(ActiveHealthController.DoMedEffect));
 
         [PatchPrefix]
-        private static void Prefix(ActiveHealthController __instance, Item item) => TeamHealPatient.BeginMedEffect(__instance.Player, item);
+        private static void Prefix(ActiveHealthController __instance, Item item, out Action __state)
+        {
+            TeamHealPatient.BeginMedEffect(__instance.Player, item);
+            __state = null;
+            if (item == null || !TeamHealPatient.IsApplyingTeamHeal) return;
+
+            // IL2CPP inlines HealthEffectsComponent.UseTime into DoMedEffect. Scale the
+            // template value for this synchronous call and restore it in the finalizer.
+            if (item.Template.TryCast<MedsTemplate>() is { } meds)
+            {
+                float original = meds.UseTime;
+                __state = () => meds.UseTime = original;
+                meds.UseTime = TeamHealPatient.Scale(original);
+            }
+            else if (item.Template.TryCast<FoodDrinkTemplate>() is { } food)
+            {
+                int original = food.UseTime;
+                __state = () => food.UseTime = original;
+                food.UseTime = Mathf.CeilToInt(TeamHealPatient.Scale(original));
+            }
+        }
 
         [PatchPostfix]
         private static void Postfix(IHealthEffect __result) => TeamHealPatient.OnMedEffect(__result);
 
         [PatchFinalizer]
-        private static void Finalizer() => TeamHealPatient.EndMedEffect();
-    }
-
-    internal class TeamHealUseTimePatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod() =>
-            AccessTools.PropertyGetter(typeof(HealthEffectsComponent), nameof(HealthEffectsComponent.UseTime));
-
-        [PatchPostfix]
-        private static void Postfix(ref float __result) => __result = TeamHealPatient.Scale(__result);
+        private static void Finalizer(Action __state)
+        {
+            try
+            {
+                __state?.Invoke();
+            }
+            finally
+            {
+                TeamHealPatient.EndMedEffect();
+            }
+        }
     }
 }

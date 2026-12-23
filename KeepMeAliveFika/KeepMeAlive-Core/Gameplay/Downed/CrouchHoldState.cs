@@ -1,6 +1,7 @@
 //====================[ Imports ]====================
 using System;
 using EFT;
+using Il2CppInterop.Runtime.Injection;
 using KeepMeAlive.Animation.Hands;
 using UnityEngine;
 
@@ -36,8 +37,13 @@ namespace KeepMeAlive.Gameplay.Downed
         private Vector2 _savedYawLimit;
         private Vector2 _savedPitchLimit;
 
-        private CrouchHoldState(MovementContext mc, Player self, float duration, Action<bool> onDone, Player facing) : base(mc)
+        public CrouchHoldState(IntPtr pointer) : base(pointer) { }
+
+        private CrouchHoldState(MovementContext mc, Player self, float duration, Action<bool> onDone, Player facing)
+            : base(ClassInjector.DerivedConstructorPointer<CrouchHoldState>())
         {
+            ClassInjector.DerivedConstructorBody(this);
+            MovementContext = mc;
             _self = self;
             _facing = facing;
             Name = EPlayerState.Idle;
@@ -51,14 +57,14 @@ namespace KeepMeAlive.Gameplay.Downed
         public static bool Begin(Player player, float seconds, Action<bool> onDone, Player facing = null)
         {
             var mc = player?.MovementContext;
-            if (mc == null || mc.OverridenState != null || player.CurrentState is not IdlePlayerState) return false;
+            if (mc == null || mc.OverridenState != null || player.CurrentState?.TryCast<IdlePlayerState>() == null) return false;
 
             if (player.IsYourPlayer) ExternalInputOwners.ReleaseAll("revive hold");
             mc.OverrideState(new CrouchHoldState(mc, player, seconds, onDone, facing));
             return true;
         }
 
-        public static bool IsActive(Player player) => player?.CurrentState is CrouchHoldState;
+        public static bool IsActive(Player player) => player?.CurrentState?.TryCast<CrouchHoldState>() != null;
 
         // The limits the look gets back when the hold ends, when something that held them before the hold lets go during it.
         public void SetLimitsToRestore(Vector2 yawLimit, Vector2 pitchLimit)
@@ -162,7 +168,7 @@ namespace KeepMeAlive.Gameplay.Downed
         // Leaves the state first, so the callback runs with the player already out of the hold.
         private void Finish(bool ok)
         {
-            if (!ReferenceEquals(MovementContext.OverridenState, this)) return;
+            if (MovementContext.OverridenState?.Pointer != Pointer) return;
 
             var done = _onDone;
             _onDone = null;
@@ -174,8 +180,8 @@ namespace KeepMeAlive.Gameplay.Downed
         public override void ChangePose(float poseDelta) { }
         public override void SetTilt(float tilt) { }
         public override void Prone() { }
-        public override void Plant(bool enabled, bool multitool, float plantTime, Action<bool> action) { }
-        public override void Pickup(bool enabled, Action action) { }
-        public override void Examine(bool enabled, Action action) { }
+        public override void Plant(bool enabled, bool multitool, float plantTime, Il2CppSystem.Action<bool> action) { }
+        public override void Pickup(bool enabled, Il2CppSystem.Action action) { }
+        public override void Examine(bool enabled, Il2CppSystem.Action action) { }
     }
 }

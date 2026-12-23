@@ -34,11 +34,12 @@ namespace KeepMeAlive.Utilities
         public static Sprite ReadSprite(string resource, bool mipmaps, FilterMode filter = FilterMode.Bilinear)
         {
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps) { wrapMode = TextureWrapMode.Clamp, filterMode = filter };
-            if (!tex.LoadImage(ReadBytes(resource), markNonReadable: true))
+            if (!tex.LoadImage(ReadBytes(resource)))
             {
                 UnityEngine.Object.Destroy(tex);
                 throw new InvalidDataException($"resource {resource} is not a PNG Unity can decode");
             }
+            tex.Apply(updateMipmaps: mipmaps, makeNoLongerReadable: true);
             return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
         }
 
@@ -50,6 +51,15 @@ namespace KeepMeAlive.Utilities
             var doc = JObject.Parse(reader.ReadToEnd());
             if ((string)doc["schema"] != schema) throw new InvalidDataException($"{resource}: unknown schema");
             return doc;
+        }
+
+        public static T[] ReadArray<T>(JToken token, Func<JToken, T> read)
+        {
+            var array = (JArray)token;
+            var values = new T[array.Count];
+            for (int i = 0; i < values.Length; i++)
+                values[i] = read(array[i]);
+            return values;
         }
 
         // A unit quaternion from a JSON array [x, y, z, w].

@@ -8,7 +8,7 @@ using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {
@@ -152,7 +152,7 @@ namespace KeepMeAlive.Patches
     {
         protected override MethodBase GetTargetMethod() =>
             AccessTools.Method(typeof(EFT.HealthSystem.PlayerHealthController), nameof(EFT.HealthSystem.PlayerHealthController.ApplyItem),
-                new[] { typeof(Item), typeof(EFT.NetworkPackets.OneAndList<EBodyPart>), typeof(float?) });
+                new[] { typeof(Item), typeof(EFT.NetworkPackets.OneAndList<EBodyPart>), typeof(Il2CppSystem.Nullable<float>) });
 
         [PatchPrefix]
         private static bool Prefix(EFT.HealthSystem.PlayerHealthController __instance, ref bool __result)
@@ -208,7 +208,7 @@ namespace KeepMeAlive.Patches
             AccessTools.Method(typeof(EftGamePlayerOwner), nameof(EftGamePlayerOwner.ShowInventoryScreen));
 
         [PatchPrefix]
-        private static bool Prefix(EftGamePlayerOwner __instance, Action exitAction)
+        private static bool Prefix(EftGamePlayerOwner __instance, Il2CppSystem.Action exitAction)
         {
             try
             {

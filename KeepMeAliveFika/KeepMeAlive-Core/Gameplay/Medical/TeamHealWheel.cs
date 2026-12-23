@@ -193,7 +193,7 @@ namespace KeepMeAlive.Gameplay.Medical
         }
 
         // The local player's axes for the dispatch, after its commands: movement and lean keys, then the mouse.
-        internal static void HandleAxes(float[] axes)
+        internal static void HandleAxes(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<float> axes)
         {
             if (!IsOpen || axes == null || axes.Length <= (int)EAxis.LeanX) return;
 

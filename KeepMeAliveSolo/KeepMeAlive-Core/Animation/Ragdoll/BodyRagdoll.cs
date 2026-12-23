@@ -208,6 +208,7 @@ namespace KeepMeAlive.Animation.Ragdoll
 
                 if (pose == ExitPose.Blend)
                 {
+                    Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<BlendOut>();
                     var blend = player.gameObject.AddComponent<BlendOut>();
                     var arms = ArmRoots(session);
                     foreach (var rest in session.Rest)

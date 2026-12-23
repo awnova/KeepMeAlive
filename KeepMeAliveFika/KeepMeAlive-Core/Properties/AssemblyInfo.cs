@@ -34,5 +34,5 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.2.1.0")]
 [assembly: AssemblyFileVersion("1.2.1.0")]
-[assembly: AssemblyMetadata("BepInExVersion", "5.4.23.5")]
+[assembly: AssemblyMetadata("BepInExVersion", "6.0.0")]
 [assembly: RuntimeCompatibility(WrapNonExceptionThrows = true)]

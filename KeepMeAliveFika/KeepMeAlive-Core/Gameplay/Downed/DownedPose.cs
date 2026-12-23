@@ -29,7 +29,7 @@ namespace KeepMeAlive.Gameplay.Downed
     //            chest) are left alone. The moves are smoothed over time, so nothing jitters.
     // On flat ground both layers do nothing and the pose is exactly the clip.
     [DefaultExecutionOrder(BodyAnimation.LateWriteOrder)]
-    internal sealed class DownedPose : MonoBehaviour
+    internal sealed class DownedPose(IntPtr pointer) : MonoBehaviour(pointer)
     {
         //====================[ Tuning ]====================
         // Blend from the pose on screen into the clip (s) after standing: the fall takes over at once.
@@ -695,8 +695,18 @@ namespace KeepMeAlive.Gameplay.Downed
         // bones: the view would face the ground while the body lies on its back. So the camera is put on the head after the
         // pose, and again just before it renders. EFT's own prone (a body settled on its front) never runs this: its view stays
         // the game's.
-        private void OnEnable() => Camera.onPreCull += FollowCamera;
-        private void OnDisable() => Camera.onPreCull -= FollowCamera;
+        private Camera.CameraCallback _followCamera;
+
+        private void OnEnable()
+        {
+            _followCamera ??= (Camera.CameraCallback)(Action<Camera>)FollowCamera;
+            Camera.onPreCull += _followCamera;
+        }
+
+        private void OnDisable()
+        {
+            Camera.onPreCull -= _followCamera;
+        }
 
         // How far ahead of the player's root the chest is on EFT's own prone body (the animation underneath, as it stands before
         // this writes the bones). DownedDragController pulls the root after the chest by this much: measured from the posed body

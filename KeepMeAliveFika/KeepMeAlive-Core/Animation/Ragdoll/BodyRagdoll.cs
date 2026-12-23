@@ -84,10 +84,10 @@ namespace KeepMeAlive.Animation.Ragdoll
         // Each bone's place on its parent as the rig has it (RestoreBoneOffsets), from the first time it was seen.
         private static readonly Dictionary<Transform, Vector3> CleanLocal = new Dictionary<Transform, Vector3>();
 
-        private static PhysicMaterial _contactMaterial;
+        private static PhysicsMaterial _contactMaterial;
         // Scratch buffers for UpdateReleased / IsInsideWorld.
         private static readonly List<Collider> _restored = new List<Collider>();
-        private static readonly Collider[] _overlaps = new Collider[16];
+        private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Collider> _overlaps = new(16);
 
         //====================[ Public API ]====================
         // Updates the ragdoll pose and, while it is dragged, the dragger's hold on it (drag, null when nobody holds it).
@@ -582,7 +582,7 @@ namespace KeepMeAlive.Animation.Ragdoll
         // human segment masses so the limbs do not outweigh the trunk.
         private static void SpawnPhysics(PlayerPoolObject pool, Session session)
         {
-            PhysicMaterial material = ContactMaterial();
+            PhysicsMaterial material = ContactMaterial();
 
             foreach (var spawner in pool.RigidbodySpawners)
             {

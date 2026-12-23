@@ -44,7 +44,7 @@ namespace KeepMeAlive.Animation.Hands
             {
                 Fps = (float)doc["fps"],
                 Frames = frames.Count,
-                Bones = ((JArray)doc["bones"]).ToObject<string[]>(),
+                Bones = EmbeddedData.ReadArray(doc["bones"], value => (string)value),
                 PenShown = (float)marks["penShown"],
                 PenStow = (float)marks["penStow"],
                 HoldStart = (float)marks["holdStart"],

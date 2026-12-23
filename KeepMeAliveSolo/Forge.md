@@ -151,7 +151,7 @@ Redeploy has its own copy of the revive settings, without the item requirements,
 2. Drop the `BepInEx` and `SPT_Runtime` folders into your SPT installation, keeping the folder structure.
 3. Start the server and a client once to create the KMA-Solo config files.
 
-**Requires SPT 4.1.x.** Don't run this alongside KMA-Fika.
+**Requires SPT 5.0.x.** Don't run this alongside KMA-Fika.
 
 ### Credits
 

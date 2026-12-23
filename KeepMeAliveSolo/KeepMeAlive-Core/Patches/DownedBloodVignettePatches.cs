@@ -1,7 +1,7 @@
 //====================[ Imports ]====================
 using System.Reflection;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace KeepMeAlive.Patches
@@ -13,9 +13,6 @@ namespace KeepMeAlive.Patches
     internal static class DownedBloodVignette
     {
         private static readonly int DataId = Shader.PropertyToID("_Data");
-
-        public static readonly AccessTools.FieldRef<BloodOnScreen, float> LastHitTime =
-            AccessTools.FieldRefAccess<BloodOnScreen, float>("_lastHitTime");
 
         public static void Draw(BloodOnScreen self, RenderTexture source, RenderTexture destination)
         {
@@ -38,8 +35,23 @@ namespace KeepMeAlive.Patches
         {
             if (!DownedScreenEffects.IsActive) return;
             DownedScreenEffects.ExpireIfStale();
-            if (!DownedScreenEffects.OwnsVignette(__instance) || __instance.cc_FastVignette_0 == null) return;
-            __instance.cc_FastVignette_0.darkness = Mathf.Clamp01(__instance.CurrentAmount()) * __instance.MaxEffectValue;
+            if (!DownedScreenEffects.DownedBloodActive || !DownedScreenEffects.OwnsVignette(__instance) || __instance._effect == null) return;
+            __instance._effect.enabled = true;
+            __instance._effect.darkness = Mathf.Max(__instance._effect.darkness, DownedScreenEffects.TunnelStrength * __instance.MaxEffectValue);
+        }
+    }
+
+    internal class DownedBlendPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod() =>
+            AccessTools.Method(typeof(EffectsController.CC_BlendAccumulator), nameof(EffectsController.CC_BlendAccumulator.UpdateAmount));
+
+        [PatchPostfix]
+        private static void Postfix(EffectsController.CC_BlendAccumulator __instance)
+        {
+            if (!DownedScreenEffects.OwnsBlend(__instance) || __instance._effect == null) return;
+            __instance._effect.enabled = true;
+            __instance._effect.amount = Mathf.Max(__instance._effect.amount, DownedScreenEffects.BlendStrength * __instance.MaxEffectValue);
         }
     }
 
@@ -79,7 +91,7 @@ namespace KeepMeAlive.Patches
             __state = DownedScreenEffects.GrayscaleCopy(source);
             if (__state != null) source = __state;
 
-            if (Time.time - DownedBloodVignette.LastHitTime(__instance) <= __instance.MaxBloodTime) return true;
+            if (Time.time - __instance._lastHitTime <= __instance.MaxBloodTime) return true;
 
             DownedBloodVignette.Draw(__instance, source, destination);
             if (__state != null)

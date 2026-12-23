@@ -1,3 +1,4 @@
+using System;
 //====================[ Imports ]====================
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace KeepMeAlive.Presentation.Spectating
     // function, last in LateUpdate (after the game's own late passes and the target's animation) and again in OnPreCull
     // (after any other late writer), so whatever reads the camera afterwards sees the final pose.
     [DefaultExecutionOrder(32000)]
-    internal sealed class DownedSpectateCam : MonoBehaviour
+    internal sealed class DownedSpectateCam(IntPtr pointer) : MonoBehaviour(pointer)
     {
         private void Update() => DownedSpectate.HandleInput();
 

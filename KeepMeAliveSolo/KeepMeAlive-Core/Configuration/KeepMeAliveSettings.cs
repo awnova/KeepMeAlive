@@ -63,7 +63,6 @@ namespace KeepMeAlive.Configuration
             LANGUAGE.SettingChanged += (_, _) =>
             {
                 Hud.RefreshText();
-                PostReviveEffects.RefreshCooldownEffectName();
             };
         }
     }

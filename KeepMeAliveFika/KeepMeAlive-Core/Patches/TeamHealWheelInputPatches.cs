@@ -4,7 +4,7 @@ using System.Reflection;
 using EFT;
 using EFT.InputSystem;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {
@@ -45,7 +45,7 @@ namespace KeepMeAlive.Patches
             AccessTools.Method(typeof(GamePlayerOwner), nameof(GamePlayerOwner.TranslateAxes));
 
         [PatchPrefix]
-        private static void Prefix(GamePlayerOwner __instance, ref float[] axes)
+        private static void Prefix(GamePlayerOwner __instance, ref Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<float> axes)
         {
             try
             {

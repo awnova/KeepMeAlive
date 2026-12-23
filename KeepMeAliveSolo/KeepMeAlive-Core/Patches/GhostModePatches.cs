@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {
@@ -13,25 +13,20 @@ namespace KeepMeAlive.Patches
     internal class GhostModeGroupPatch : ModulePatch
     {
         //====================[ Patching ]====================
-        protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotsGroup), nameof(BotsGroup.AddEnemy), new[] { typeof(IPlayer), typeof(EBotEnemyCause) });
+        protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGroupHostility), nameof(BotGroupHostility.AddEnemyAction));
 
         [PatchPrefix]
-        private static bool Prefix(IPlayer person, ref bool __result)
-        {
-            if (!GhostMode.ShouldIgnore(person)) return true;
-            __result = false;
-            return false;
-        }
+        private static bool Prefix(IPlayer __0) => !GhostMode.ShouldIgnore(__0);
     }
 
     //====================[ GhostModeMemoryPatch ]====================
     internal class GhostModeMemoryPatch : ModulePatch
     {
         //====================[ Patching ]====================
-        protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotMemory), nameof(BotMemory.AddEnemy), new[] { typeof(IPlayer), typeof(BotGroupEnemyInfo), typeof(bool) });
+        protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotMemory), nameof(BotMemory.AddEnemyInfo), new[] { typeof(IPlayer), typeof(BotGroupEnemyInfo), typeof(bool) });
 
         [PatchPrefix]
-        private static bool Prefix(IPlayer enemy) => !GhostMode.ShouldIgnore(enemy);
+        private static bool Prefix(IPlayer __0) => !GhostMode.ShouldIgnore(__0);
     }
 
     //====================[ GhostModeWarnPatch ]====================
@@ -41,7 +36,7 @@ namespace KeepMeAlive.Patches
         protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGroupWarnData), nameof(BotGroupWarnData.UpdateWarnTargets));
 
         [PatchPostfix]
-        private static void Postfix(List<BotGroupEnemyInfo> __result) => GhostMode.RemoveGhostedWarnTargets(__result);
+        private static void Postfix(Il2CppSystem.Collections.Generic.List<BotGroupEnemyInfo> __result) => GhostMode.RemoveGhostedWarnTargets(__result);
     }
 
     //====================[ GhostModeSAINPatch ]====================

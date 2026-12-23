@@ -14,7 +14,6 @@ namespace KeepMeAlive.Presentation.Effects
     internal static class DownedScreenEffects
     {
         //====================[ Constants ]====================
-        private const float BlendFadeSeconds = 1.5f;
         private const float RebindInterval = 0.5f;
 
         // Tick runs every frame while downed; if it stops for this long without a Stop() the
@@ -40,14 +39,11 @@ namespace KeepMeAlive.Presentation.Effects
         private const float DubTime = 0.29f;
 
         //====================[ State ]====================
-        private static readonly AccessTools.FieldRef<EffectsController, List<EffectsController.EffectAccumulator>> AccumulatorsRef =
-            AccessTools.FieldRefAccess<EffectsController, List<EffectsController.EffectAccumulator>>("_effectAccumulators");
-
         private static EffectsController _controller;
         private static EffectsController.CC_FastVignetteAccumulator _vignette;
         private static EffectsController.CC_BlendAccumulator _blend;
-        private static readonly DownedHealthEffect _tunnelStub = new DownedHealthEffect(typeof(ITunnelVision));
-        private static readonly DownedHealthEffect _blendStub = new DownedHealthEffect(typeof(ILowEdgeHealth));
+        private static float _tunnelStrength;
+        private static float _blendStrength;
         private static bool _active;
         private static float _lastTick;
         private static float _nextRebind;
@@ -99,7 +95,6 @@ namespace KeepMeAlive.Presentation.Effects
                 _active = false;
                 DownedBloodActive = false;
                 _grayAmount = 0f;
-                Detach();
                 _controller = null;
                 _vignette = null;
                 _blend = null;
@@ -121,8 +116,8 @@ namespace KeepMeAlive.Presentation.Effects
             // are held off until the player is back in their body (the stubs stay bound at zero strength).
             if (DownedSpectate.IsActive)
             {
-                _tunnelStub.Strength = 0f;
-                _blendStub.Strength = 0f;
+                _tunnelStrength = 0f;
+                _blendStrength = 0f;
                 DownedBloodActive = false;
                 _grayAmount = 0f;
                 return;
@@ -144,8 +139,8 @@ namespace KeepMeAlive.Presentation.Effects
                 // Full strength, easing down to the minimum between the lub and the dub.
                 float mult = Mathf.Lerp(1f, PulseMinStrength, BeatPulse());
 
-                _tunnelStub.Strength = Mathf.Lerp(TunnelStrengthStart, TunnelStrengthEnd, t) * mult;
-                _blendStub.Strength = t;
+                _tunnelStrength = Mathf.Lerp(TunnelStrengthStart, TunnelStrengthEnd, t) * mult;
+                _blendStrength = t;
                 DownedBloodDarkness = Mathf.Lerp(RedEdgeDarknessStart, RedEdgeDarknessEnd, t) * mult;
                 _grayAmount = Mathf.Clamp01(GrayscaleStrength * GrayscaleRate * t);
                 DownedBloodActive = true;
@@ -158,7 +153,14 @@ namespace KeepMeAlive.Presentation.Effects
 
         // True when acc is the fast-vignette accumulator this class is contributing to.
         public static bool OwnsVignette(EffectsController.CC_FastVignetteAccumulator acc) =>
-            _active && acc != null && ReferenceEquals(acc, _vignette);
+            _active && acc != null && acc.Pointer == _vignette?.Pointer;
+
+        public static float TunnelStrength => _tunnelStrength;
+
+        public static bool OwnsBlend(EffectsController.CC_BlendAccumulator acc) =>
+            _active && DownedBloodActive && acc != null && acc.Pointer == _blend?.Pointer;
+
+        public static float BlendStrength => _blendStrength;
 
         //====================[ Grayscale ]====================
         // Returns a temporary RT holding a desaturated copy of source (release it with
@@ -180,7 +182,7 @@ namespace KeepMeAlive.Presentation.Effects
                 _grayMaterial.SetFloat(DesatMaskId, 0f);
                 _grayMaterial.SetFloat(RadiusId, 1f);
                 _grayMaterial.SetFloat(RadiusFalloffId, p.RadiusFalloff);
-                var cam = CameraManager.Instance;
+                var cam = CameraManager.Instance?.OpticCameraManager;
                 _grayMaterial.SetFloat(NightVisionRatioId, cam != null && cam.NightVision != null && cam.NightVision.On ? 0f : 1f);
 
                 var desc = source.descriptor;
@@ -258,20 +260,20 @@ namespace KeepMeAlive.Presentation.Effects
         //====================[ Binding ]====================
         private static bool Bind()
         {
-            var controller = CameraManager.Instance?.EffectsController;
+            var controller = CameraManager.Instance?.Camera?.GetComponent<EffectsController>();
             if (controller == null) controller = UnityEngine.Object.FindObjectOfType<EffectsController>();
             if (controller == null) return false;
 
             EffectsController.CC_FastVignetteAccumulator vignette = null;
             EffectsController.CC_BlendAccumulator blend = null;
-            foreach (var acc in AccumulatorsRef(controller))
+            foreach (var acc in controller._effectAccumulators)
             {
-                if (acc is EffectsController.CC_FastVignetteAccumulator v) vignette = v;
-                else if (acc is EffectsController.CC_BlendAccumulator b && Array.IndexOf(b.ValidTypes, typeof(ILowEdgeHealth)) >= 0) blend = b;
+                var v = acc.TryCast<EffectsController.CC_FastVignetteAccumulator>();
+                if (v != null) vignette = v;
+                else if (acc.TryCast<EffectsController.CC_BlendAccumulator>() is { } b && Array.IndexOf(b.ValidTypes, Il2CppInterop.Runtime.Il2CppType.Of<ILowEdgeHealth>()) >= 0) blend = b;
             }
             if (vignette == null) return false;
 
-            Detach();
             _controller = controller;
             _vignette = vignette;
             _blend = blend;
@@ -279,64 +281,8 @@ namespace KeepMeAlive.Presentation.Effects
             if (_desatProvider == null)
                 Plugin.LogSource.LogWarning("[DownedScreenEffects] No DesaturateEffect on the player camera; grayscale disabled.");
 
-            vignette.AddEffect(_tunnelStub);
-            if (blend != null)
-            {
-                bool first = blend.ActiveEffects.Count == 0;
-                blend.AddEffect(_blendStub);
-                // The blend ramps over a fixed 10 s; shorten it when this is the effect starting it.
-                if (first) blend._inTime = Time.time + BlendFadeSeconds;
-            }
             return true;
         }
 
-        // Removes this class's stubs from the bound accumulators. The camera components may
-        // already be destroyed, so each removal is best-effort.
-        private static void Detach()
-        {
-            try
-            {
-                if (_vignette != null && _vignette.ActiveEffects.Contains(_tunnelStub))
-                    _vignette.DeleteEffect(_tunnelStub);
-            }
-            catch (Exception) { }
-
-            try
-            {
-                if (_blend != null && _blend.ActiveEffects.Contains(_blendStub))
-                {
-                    _blend.DeleteEffect(_blendStub);
-                    if (_blend.ActiveEffects.Count == 0) _blend._inTime = Time.time + BlendFadeSeconds;
-                }
-            }
-            catch (Exception) { }
-        }
-
-        //====================[ Stub effect ]====================
-        // Minimal IHealthEffect: the accumulators only read Type and CurrentStrength.
-        private sealed class DownedHealthEffect : IHealthEffect
-        {
-            public DownedHealthEffect(Type type) { Type = type; }
-            public float Strength { get; set; }
-
-            public Type Type { get; }
-            public EBodyPart BodyPart => EBodyPart.Common;
-            public EEffectState State => EEffectState.Started;
-            public float CurStateTimeLeft => 0f;
-            public float WorkStateTime => 0f;
-            public float WholeTime => 0f;
-            public float CurrentStrength => Strength;
-            float IHealthEffect.Strength => Strength;
-            public float TimeLeft => 0f;
-            public bool Critical => false;
-            public EffectDescription[] DisplayableVariations => Array.Empty<EffectDescription>();
-            public float OverallDuration => 0f;
-            public bool Existing => true;
-            public bool Active => true;
-            public bool Residual => false;
-            public bool WasPaused => false;
-            public void AddWholeTime(float deltaTime) { }
-            public void Propagate() { }
-        }
     }
 }

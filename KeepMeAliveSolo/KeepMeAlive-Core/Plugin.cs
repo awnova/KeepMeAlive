@@ -1,7 +1,8 @@
 //====================[ Imports ]====================
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using BepInEx.Logging;
+using Il2CppInterop.Runtime.Injection;
 using EFT.HealthSystem;
 using System;
 using System.Reflection;
@@ -10,12 +11,12 @@ using UnityEngine;
 namespace KeepMeAlive
 {
     //====================[ Plugin ]====================
-    // Soft dependency so SAIN (if installed) is already in Chainloader.PluginInfos when Awake runs.
+    // Soft dependency so SAIN (if installed) is already in IL2CPPChainloader.Instance.Plugins when Load runs.
     [BepInDependency("me.sol.sain", BepInDependency.DependencyFlags.SoftDependency)]
     // Same for TraumaCore: DeathMode needs to know it is loaded (it never lets a shot take the head below 1 HP).
     [BepInDependency(Plugin.TraumaCoreGuid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInPlugin(Plugin.PluginGuid, "KeepMeAlive", "1.2.1")]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
         //====================[ Identity ]====================
         public const string PluginGuid = "com.keepmealive.solo";
@@ -30,13 +31,15 @@ namespace KeepMeAlive
         public static bool TraumaCoreInstalled { get; private set; }
 
         //====================[ Unity Lifecycle ]====================
-        private void Awake()
+        public override void Load()
         {
-            SAINInstalled = Chainloader.PluginInfos.ContainsKey("me.sol.sain");
-            TraumaCoreInstalled = Chainloader.PluginInfos.ContainsKey(TraumaCoreGuid);
+            SAINInstalled = IL2CPPChainloader.Instance.Plugins.ContainsKey("me.sol.sain");
+            TraumaCoreInstalled = IL2CPPChainloader.Instance.Plugins.ContainsKey(TraumaCoreGuid);
 
-            LogSource = Logger;
-            StaticCoroutineRunner = this;
+            LogSource = Log;
+            ClassInjector.RegisterTypeInIl2Cpp<DownedPose>();
+            ClassInjector.RegisterTypeInIl2Cpp<HudDriver>();
+            StaticCoroutineRunner = AddComponent<CoroutineRunner>();
 
             LogAssemblyInfo();
             LogSource.LogInfo("KeepMeAlive plugin loaded!");
@@ -44,12 +47,9 @@ namespace KeepMeAlive
             KeepMeAliveSettings.Init(Config);
             SyncedServerConfigStore.Load();
 
-            // Register ReviveCooldown effect interface into EFT's effect name registry.
-            // Must run before any health controllers are instantiated.
-            RegisterReviveCooldownEffectTypes();
-
             EnableCorePatches();
             EnableGhostModePatches();
+
         }
 
         //====================[ Patch Registration ]====================
@@ -75,6 +75,7 @@ namespace KeepMeAlive
             new DownedBloodApplyVignettePatch().Enable();
             new DownedBloodRenderPatch().Enable();
             new DownedVignetteFlickerPatch().Enable();
+            new DownedBlendPatch().Enable();
         }
 
         private static void EnableGhostModePatches()
@@ -82,7 +83,7 @@ namespace KeepMeAlive
             new GhostModeGroupPatch().Enable();
             new GhostModeMemoryPatch().Enable();
             new GhostModeWarnPatch().Enable();
-            LogSource.LogInfo("GhostMode patches enabled (BotsGroup.AddEnemy + BotMemory.AddEnemy + boss warnings).");
+            LogSource.LogInfo("GhostMode patches enabled (BotGroupHostility.AddEnemyAction + BotMemory.AddEnemyInfo + boss warnings).");
 
             if (SAINInstalled)
             {
@@ -105,25 +106,7 @@ namespace KeepMeAlive
             }
         }
 
-        //====================[ ReviveCooldown Type Registration ]====================
-        // Registers ReviveCooldown effect interface into EFT's effect name dictionary
-        // so the HUD tooltip resolves properly.
-        private static void RegisterReviveCooldownEffectTypes()
-        {
-            try
-            {
-                LogSource.LogInfo("[Plugin] Registering ReviveCooldown effect type...");
-                // A placeholder: raid start sets the player-facing name (PostReviveEffects.RefreshCooldownEffectName),
-                // since the game's language is not loaded yet.
-                HealthHelper._effectNames[typeof(IReviveCooldown)] = "ReviveCooldown";
-
-                LogSource.LogInfo(
-                    $"[Plugin] ReviveCooldown registered - interface: {HealthHelper._effectNames.ContainsKey(typeof(IReviveCooldown))}");
-            }
-            catch (Exception ex)
-            {
-                LogSource.LogError($"[Plugin] ReviveCooldown type registration failed: {ex}");
-            }
-        }
     }
+
+    internal sealed class CoroutineRunner(IntPtr pointer) : MonoBehaviour(pointer);
 }

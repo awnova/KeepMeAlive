@@ -171,8 +171,6 @@ namespace KeepMeAlive.Animation.Ragdoll
         // This prevents their movement collision checks from pushing them apart.
         private const int MaxIgnoreTries = 30;
 
-        private static readonly System.Reflection.FieldInfo ControllerColliders =
-            HarmonyLib.AccessTools.Field(typeof(SimpleCharacterController), "_colliders");
 
         private static void IgnoreDragger(Session session, DragSession drag)
         {
@@ -232,7 +230,7 @@ namespace KeepMeAlive.Animation.Ragdoll
 
                 var main = controller.GetCollider();
                 if (main != null) found.Add(main);
-                if (controller is SimpleCharacterController simple && ControllerColliders?.GetValue(simple) is Collider[] all)
+                if (controller is SimpleCharacterController simple && simple._colliders is { } all)
                     foreach (var collider in all)
                         if (collider != null && !found.Contains(collider)) found.Add(collider);
             }

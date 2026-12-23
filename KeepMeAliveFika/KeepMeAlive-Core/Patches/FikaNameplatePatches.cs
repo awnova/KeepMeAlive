@@ -6,7 +6,7 @@ using HarmonyLib;
 using Fika.Core;
 using Fika.Core.Main.Components;
 using Fika.Core.Main.Players;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 
@@ -60,7 +60,7 @@ namespace KeepMeAlive.Patches
     // health bar/number into a downed/reviving timer, driven by RMSession state.
     // Runs in LateUpdate to override Fika's Update-phase writes. Everything else about
     // the plate (effects, limbs, faction icons, occlusion/ADS/distance fade) is left to Fika.
-    internal sealed class FikaOverlayController : MonoBehaviour
+    internal sealed class FikaOverlayController(IntPtr pointer) : MonoBehaviour(pointer)
     {
         // Bumped when the Language setting changes, so every plate showing a label redraws it in the new language.
         private static int _labelVersion;

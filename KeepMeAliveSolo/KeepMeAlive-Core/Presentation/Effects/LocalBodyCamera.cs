@@ -35,6 +35,7 @@ namespace KeepMeAlive.Presentation.Effects
         private static bool _handingBack;
         private static int _handBackFrame = -1;
         private static bool _hooked;
+        private static Camera.CameraCallback _handBack;
 
         public static void Clear()
         {
@@ -45,7 +46,7 @@ namespace KeepMeAlive.Presentation.Effects
             _handBackFrame = -1;
             if (_hooked)
             {
-                Camera.onPreCull -= HandBack;
+                Camera.onPreCull -= _handBack;
                 _hooked = false;
             }
         }
@@ -83,7 +84,8 @@ namespace KeepMeAlive.Presentation.Effects
             _placedRotation = rotation;
             if (!_hooked)
             {
-                Camera.onPreCull += HandBack;
+                _handBack ??= (Camera.CameraCallback)(Action<Camera>)HandBack;
+                Camera.onPreCull += _handBack;
                 _hooked = true;
             }
         }
