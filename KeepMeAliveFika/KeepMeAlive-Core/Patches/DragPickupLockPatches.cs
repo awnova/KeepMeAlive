@@ -5,7 +5,7 @@ using System.Reflection;
 using EFT;
 using EFT.InputSystem;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace KeepMeAlive.Patches

@@ -13,7 +13,7 @@ namespace KeepMeAlive.Presentation.Spectating
     // on the camera after every late pass and again just before it renders, as DownedSpectateCam does; a spectate of a
     // teammate takes the camera for itself.
     [DefaultExecutionOrder(BodyAnimation.LateWriteOrder)]
-    internal sealed class LocalBodyCamera : MonoBehaviour
+    internal sealed class LocalBodyCamera(IntPtr pointer) : MonoBehaviour(pointer)
     {
         // The camera is kept to the capsule's side of the world (see DownedPose.FollowCamera).
         private const float BraceHeight = 0.5f;
@@ -41,6 +41,7 @@ namespace KeepMeAlive.Presentation.Spectating
         private static bool _handingBack;
         private static int _handBackFrame = -1;
         private static bool _hooked;
+        private static Camera.CameraCallback _handBack;
 
         public static LocalBodyCamera Attach(Player player)
         {
@@ -61,7 +62,7 @@ namespace KeepMeAlive.Presentation.Spectating
             _handBackFrame = -1;
             if (_hooked)
             {
-                Camera.onPreCull -= HandBack;
+                Camera.onPreCull -= _handBack;
                 _hooked = false;
             }
         }
@@ -104,7 +105,8 @@ namespace KeepMeAlive.Presentation.Spectating
             _placedRotation = rotation;
             if (!_hooked)
             {
-                Camera.onPreCull += HandBack;
+                _handBack ??= (Camera.CameraCallback)(Action<Camera>)HandBack;
+                Camera.onPreCull += _handBack;
                 _hooked = true;
             }
         }
@@ -170,8 +172,18 @@ namespace KeepMeAlive.Presentation.Spectating
             rotation = Quaternion.Slerp(Quaternion.identity, _handoverTurn, left) * rotation;
         }
 
-        private void OnEnable() => Camera.onPreCull += Follow;
-        private void OnDisable() => Camera.onPreCull -= Follow;
+        private Camera.CameraCallback _followCamera;
+
+        private void OnEnable()
+        {
+            _followCamera ??= (Camera.CameraCallback)(Action<Camera>)Follow;
+            Camera.onPreCull += _followCamera;
+        }
+
+        private void OnDisable()
+        {
+            Camera.onPreCull -= _followCamera;
+        }
         private void LateUpdate() => Follow(null);
 
         private void Follow(Camera camera)

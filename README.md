@@ -1,6 +1,6 @@
 # KeepMeAlive
 
-KeepMeAlive adds a second chance after lethal damage in **SPT 4.1.x**. Instead of dying outright, your PMC enters a timed critical state and can be revived before bleeding out.
+KeepMeAlive adds a second chance after lethal damage in **SPT 5.0.x**. Instead of dying outright, your PMC enters a timed critical state and can be revived before bleeding out.
 
 Each release is a BepInEx client plugin plus an SPT server mod. The server manages gameplay settings and revive lives and cooldowns; the client provides the downed state and revive interactions.
 

@@ -1,6 +1,6 @@
 # KeepMeAlive Solo
 
-KeepMeAlive Solo adds a second chance after lethal damage in **SPT 4.1.x**. Your PMC enters a timed critical state instead of dying, and you can try to revive yourself before you bleed out.
+KeepMeAlive Solo adds a second chance after lethal damage in **SPT 5.0.x**. Your PMC enters a timed critical state instead of dying, and you can try to revive yourself before you bleed out.
 
 This is the single-player build. It has no co-op features: no teammate revive, drag, defibrillator, or team medical, and it does not need Fika. For co-op, use the Fika build in `KeepMeAliveFika` instead.
 
@@ -17,7 +17,7 @@ Based on the original revival mod by **KaikiNoodles** and **thuynguyentrungdang*
 
 ## Requirements
 
-- SPT 4.1.x
+- SPT 5.0.x
 
 Do not install this alongside the Fika build of KeepMeAlive; they share the same mod ID and files.
 
@@ -28,6 +28,8 @@ Drop both the `BepInEx` and `SPT_Runtime` folders from the release into your SPT
 KeepMeAlive creates its server and client configuration files the first time each is started.
 
 All KMA client mods install into the one `BepInEx/plugins/KeepMeAlive` folder and share `BepInEx/plugins/KeepMeAlive/Localizations`: one `<code>.json` per language (EFT language code, e.g. `ru`). Each mod reads only the keys it uses and ignores the rest. The master text is `Localization/en.json` in this repo.
+
+The post-revive cooldown countdown is shown in the KeepMeAlive HUD on SPT 5.
 
 ## Play
 
@@ -81,7 +83,7 @@ Client-only options are in `BepInEx/config/com.keepmealive.solo.cfg`: the self-r
 
 ## Build from source
 
-Run `build.ps1` in this folder to build both projects in Release mode. The package is assembled under `Build/KeepMeAliveSolo`. The client project expects SPT at `C:\SPT` by default; set the `SPTBaseDir` MSBuild property to your SPT client installation path when building elsewhere.
+Install the .NET 10 SDK and launch SPT 5.0 once to generate `BepInEx/interop`. Run `./build.ps1 -Spt5GameDir "C:/SPT 5.0"` from this directory. The package is assembled under `Build/KeepMeAliveSolo`.
 
 ## Credits
 

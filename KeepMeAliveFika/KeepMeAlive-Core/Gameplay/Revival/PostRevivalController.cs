@@ -38,6 +38,7 @@ namespace KeepMeAlive.Gameplay.Revival
             st.CooldownTimer = 0f;
             if (player.IsYourPlayer)
             {
+                Hud.HideStatus();
                 VFX_UI.Text(Color.green, PlayerFacingMessages.PostRevive.CooldownEnded);
             }
         }
@@ -138,7 +139,7 @@ namespace KeepMeAlive.Gameplay.Revival
             DownedStateController.ClearRevivePromptTimer(st);
             Hud.HideStatus();
             VFX_UI.Text(Color.cyan, PlayerFacingMessages.PostRevive.InvulnerabilityEnded(cd));
-            if (cd > 0f) PostReviveEffects.ApplyCooldownEffect(player, cd);
+            if (cd > 0f) Hud.ShowStatus(Hud.StatusKind.Cooldown, cd);
         }
     }
 }

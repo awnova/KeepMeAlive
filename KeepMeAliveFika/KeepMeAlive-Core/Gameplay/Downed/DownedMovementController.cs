@@ -2,7 +2,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using Comfort.Common;
 using EFT;
 using EFT.InputSystem;
@@ -13,10 +12,6 @@ namespace KeepMeAlive.Gameplay.Downed
     //====================[ DownedMovementController ]====================
     internal static class DownedMovementController
     {
-        //====================[ Ignored-Command Infrastructure ]====================
-        private static HashSet<ECommand> _ignoredCommands;
-        private static bool _reflectionFailed;
-
         //====================[ Stance Commands ]====================
         private static readonly ECommand[] StanceCommands =
         {
@@ -50,48 +45,16 @@ namespace KeepMeAlive.Gameplay.Downed
             ECommand.PressThrowGrenade
         };
 
-        //====================[ Reflection Accessor ]====================
-        private static HashSet<ECommand> GetIgnoredCommands()
-        {
-            if (_ignoredCommands != null) return _ignoredCommands;
-            if (_reflectionFailed) return null;
-
-            try
-            {
-                var field = typeof(PlayerOwner).GetField("ignoredCommands",
-                    BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy);
-                if (field == null)
-                {
-                    Plugin.LogSource.LogError("[DownedMovement] ignoredCommands field not found via reflection");
-                    _reflectionFailed = true;
-                    return null;
-                }
-                _ignoredCommands = field.GetValue(null) as HashSet<ECommand>;
-                if (_ignoredCommands == null)
-                {
-                    Plugin.LogSource.LogError("[DownedMovement] ignoredCommands field was null");
-                    _reflectionFailed = true;
-                }
-                return _ignoredCommands;
-            }
-            catch (Exception ex)
-            {
-                Plugin.LogSource.LogError($"[DownedMovement] ignoredCommands reflection error: {ex.Message}");
-                _reflectionFailed = true;
-                return null;
-            }
-        }
-
         private static void AddIgnored(ECommand[] commands)
         {
-            var set = GetIgnoredCommands();
+            var set = PlayerOwner.ignoredCommands;
             if (set == null) return;
             for (int i = 0; i < commands.Length; i++) set.Add(commands[i]);
         }
 
         private static void RemoveIgnored(ECommand[] commands)
         {
-            var set = GetIgnoredCommands();
+            var set = PlayerOwner.ignoredCommands;
             if (set == null) return;
             for (int i = 0; i < commands.Length; i++) set.Remove(commands[i]);
         }
@@ -169,7 +132,7 @@ namespace KeepMeAlive.Gameplay.Downed
 
         private static void HookProneGuard(Player player, MovementContext mc)
         {
-            if (ReferenceEquals(_guardContext, mc)) return;
+            if (_guardContext?.Pointer == mc.Pointer) return;
             UnhookProneGuard();
 
             _guardPlayer = player;
@@ -358,7 +321,7 @@ namespace KeepMeAlive.Gameplay.Downed
 
         private static void HookHandsGuard(Player player)
         {
-            if (ReferenceEquals(_handsGuardPlayer, player)) return;
+            if (_handsGuardPlayer == player) return;
             UnhookHandsGuard();
 
             _handsGuardPlayer = player;
@@ -466,7 +429,7 @@ namespace KeepMeAlive.Gameplay.Downed
                 // only on a bipod/wall mount (OverridenControlsState), which ExitMountedState ends; leaving the
                 // "override" there re-entered PreviousState without the animator.
                 var mc = player.MovementContext;
-                if (mc?.OverridenState != null && ReferenceEquals(mc.OverridenState, mc.CurrentState))
+                if (mc?.OverridenState != null && mc.OverridenState.Pointer == mc.CurrentState?.Pointer)
                 {
                     mc.ExitOverridenState();
                 }
@@ -531,7 +494,7 @@ namespace KeepMeAlive.Gameplay.Downed
 
             try
             {
-                var stage = (mc.CurrentState as StationaryPlayerState)?.Stage;
+                var stage = mc.CurrentState?.TryCast<StationaryPlayerState>()?.Stage;
                 if (stage == StationaryPlayerState.EStationaryStage.Main)
                 {
                     // As the interact key does: Out also stops the hands-changing hook from sending a Leave.
@@ -558,7 +521,7 @@ namespace KeepMeAlive.Gameplay.Downed
             float deadline = Time.time + StationaryExitTimeout;
             while (player != null && player.MovementContext == mc && IsAtStationaryWeapon(mc) && Time.time < deadline)
             {
-                RevivalDebugLog.LogDebug($"[DownedMovement] Stationary exit: state {mc.CurrentState?.Name}, stage {(mc.CurrentState as StationaryPlayerState)?.Stage.ToString() ?? "none"}, hands {player.HandsController?.Item?.ShortName ?? "none"}, body animator {player.BodyAnimatorCommon?.enabled}");
+                RevivalDebugLog.LogDebug($"[DownedMovement] Stationary exit: state {mc.CurrentState?.Name}, stage {mc.CurrentState?.TryCast<StationaryPlayerState>()?.Stage.ToString() ?? "none"}, hands {player.HandsController?.Item?.ShortName ?? "none"}, body animator {player.BodyAnimatorCommon?.enabled}");
                 yield return null;
             }
             _stationaryExitRoutine = null;

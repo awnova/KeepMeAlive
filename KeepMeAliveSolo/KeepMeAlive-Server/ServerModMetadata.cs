@@ -4,7 +4,7 @@ using SPTarkov.Server.Core.Models.Spt.Mod;
 namespace KeepMeAlive.Server;
 
 //====================[ ServerModMetadata ]====================
-// SPT 4 C# server mod metadata.
+// SPT server mod metadata.
 public record ServerModMetadata : IModMetadata
 {
     public string Name { get; init; } = "KeepMeAlive Server";
@@ -17,5 +17,5 @@ public record ServerModMetadata : IModMetadata
     public string License { get; init; } = "MIT";
     public string ModGuid { get; init; } = "KeepMeAliveServer";
     public SemanticVersioning.Version Version { get; init; } = new(1, 2, 1);
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 }

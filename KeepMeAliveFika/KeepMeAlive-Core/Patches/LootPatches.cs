@@ -8,7 +8,7 @@ using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFT.UI.Screens;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {
@@ -67,7 +67,8 @@ namespace KeepMeAlive.Patches
             try
             {
                 if (command != ECommand.ToggleInventory || !PlayerUtils.TryGetLocalOwnerPlayer(__instance, out var player)) return true;
-                if (!(player.InteractableObject is BodyInteractable body) || !body.CanLoot(player)) return true;
+                var body = player.InteractableObject?.TryCast<BodyInteractable>();
+                if (body == null || !body.CanLoot(player)) return true;
                 if (!EftScreenManager.Instance.CheckCurrentScreen(EEftScreenType.BattleUI)) return true;
 
                 body.OnLootDowned(__instance);

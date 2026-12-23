@@ -1,7 +1,6 @@
 //====================[ Imports ]====================
 using System;
 using System.Collections.Generic;
-using Comfort.Common;
 using EFT;
 using Fika.Core.Main.Utils;
 using Fika.Core.Networking;
@@ -27,7 +26,7 @@ namespace KeepMeAlive.Networking.Fika
     {
         private static readonly Comparison<Player> ByNetId =
         //====================[ Network Utilities ]====================
-            (a, b) => ((FikaPlayer)a).NetId.CompareTo(((FikaPlayer)b).NetId);
+            (a, b) => a.TryCast<FikaPlayer>().NetId.CompareTo(b.TryCast<FikaPlayer>().NetId);
 
         public static bool IAmHost()
         {
@@ -45,7 +44,7 @@ namespace KeepMeAlive.Networking.Fika
             return FikaBackendUtils.IsScav;
         }
 
-        public static bool IsObservedPeer(Player player) => player is FikaObservedPlayer;
+        public static bool IsObservedPeer(Player player) => player?.TryCast<FikaObservedPlayer>() != null;
 
         public static bool IsFikaBuiltInReviveEnabled() =>
             global::Fika.Core.FikaPlugin.Instance.Settings.ReviveConfig.Enabled;
@@ -101,15 +100,12 @@ namespace KeepMeAlive.Networking.Fika
 
         private static void SendPacket<T>(ref T packet, DeliveryMethod delivery = DeliveryMethod.ReliableOrdered) where T : struct, INetSerializable
         {
-            if (!Singleton<IFikaNetworkManager>.Instantiated)
-            {
-                return;
-            }
+            var manager = FikaGlobals.NetworkManager;
+            if (manager == null) return;
 
             try
             {
-                bool broadcast = true;
-                Singleton<IFikaNetworkManager>.Instance.SendData(ref packet, delivery, broadcast);
+                manager.SendData(ref packet, delivery, broadcast: true);
             }
             catch (Exception ex)
             {

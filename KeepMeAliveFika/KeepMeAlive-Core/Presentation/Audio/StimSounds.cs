@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace KeepMeAlive.Presentation.Audio
@@ -29,7 +29,7 @@ namespace KeepMeAlive.Presentation.Audio
             {
                 var betterAudio = MonoBehaviourSingleton<BetterAudio>.Instance;
                 if (betterAudio == null) return;
-                betterAudio.PlayAtPoint(position, _inject, Group, Rolloff, Volume, EOcclusionTest.OneShotPropagation);
+                var options = PlayOptions.Default.Clone();                options.volume = Volume;                options.occlusionTest = EOcclusionTest.OneShotPropagation;                betterAudio.PlayAtPoint(position, _inject, Group, Rolloff, ref options, -1f);
             }
             catch (Exception ex)
             {

@@ -12,7 +12,7 @@ namespace KeepMeAlive.Animation.Ragdoll
         //====================[ Blend Out ]====================
         // Blends the downed pose back into EFT's animation after the body is given back.
         [DefaultExecutionOrder(BodyAnimation.LateWriteOrder)]
-        private sealed class BlendOut : MonoBehaviour
+        private sealed class BlendOut(IntPtr pointer) : MonoBehaviour(pointer)
         {
             private sealed class Entry
             {

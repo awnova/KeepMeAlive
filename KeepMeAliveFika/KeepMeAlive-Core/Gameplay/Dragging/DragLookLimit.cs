@@ -36,7 +36,7 @@ namespace KeepMeAlive.Gameplay.Dragging
         {
             if (_mc == null) return;
             // The revive hold owns the look (its tight cone) and gives the drag's limit back when it ends.
-            if (_mc.OverridenState is CrouchHoldState) return;
+            if (_mc.OverridenState?.TryCast<CrouchHoldState>() != null) return;
             Vector2 wanted = Wanted();
             if (_mc._pitchTargetLimit != wanted) _mc.SetPitchSmoothly(wanted);
         }
@@ -47,7 +47,7 @@ namespace KeepMeAlive.Gameplay.Dragging
             _mc = null;
             if (mc == null) return;
             // A revive hold running holds the cone now and would put the drag's limit back when it ends: it gets the player's own.
-            if (mc.OverridenState is CrouchHoldState hold)
+            if (mc.OverridenState?.TryCast<CrouchHoldState>() is { } hold)
             {
                 hold.SetLimitsToRestore(_savedYawLimit, _savedPitchLimit);
                 return;

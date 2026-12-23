@@ -105,7 +105,7 @@ public class RevivalDatabasePatchService(ISptLogger<RevivalDatabasePatchService>
             return;
         }
 
-        if (configService.Config.Defib.ResizeTo2x1 && item.Properties.Width != null && item.Properties.Height != null)
+        if (configService.Config.Defib.ResizeTo2x1)
         {
             item.Properties.Width = 2;
             item.Properties.Height = 1;

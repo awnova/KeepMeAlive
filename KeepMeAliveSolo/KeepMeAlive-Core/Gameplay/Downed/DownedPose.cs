@@ -15,7 +15,7 @@ namespace KeepMeAlive.Gameplay.Downed
     // (BakedClip.GetUp, which starts on the loop's first frame and ends in EFT's prone pose), turning and sliding
     // from where it lay onto the player's real root and body yaw so it ends on EFT's prone pose there.
     [DefaultExecutionOrder(BodyAnimation.LateWriteOrder)]
-    internal sealed class DownedPose : MonoBehaviour
+    internal sealed class DownedPose(IntPtr pointer) : MonoBehaviour(pointer)
     {
         //====================[ Tuning ]====================
         // Blend from the pose on screen into the clip (s) after standing: the fall takes over at once.
@@ -430,8 +430,18 @@ namespace KeepMeAlive.Gameplay.Downed
         }
 
         //====================[ First Person Camera ]====================
-        private void OnEnable() => Camera.onPreCull += FollowCamera;
-        private void OnDisable() => Camera.onPreCull -= FollowCamera;
+        private Camera.CameraCallback _followCamera;
+
+        private void OnEnable()
+        {
+            _followCamera ??= (Camera.CameraCallback)(Action<Camera>)FollowCamera;
+            Camera.onPreCull += _followCamera;
+        }
+
+        private void OnDisable()
+        {
+            Camera.onPreCull -= _followCamera;
+        }
 
         private void CaptureGameView()
         {

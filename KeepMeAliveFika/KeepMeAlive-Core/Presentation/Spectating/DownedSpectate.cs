@@ -285,7 +285,7 @@ namespace KeepMeAlive.Presentation.Spectating
         // The game's own switch (StartSwitch), not the On flag: the flag alone leaves the effect's components as they were.
         private static void SaveVision()
         {
-            var cm = CameraManager.Instance;
+            var cm = CameraManager.Instance?.OpticCameraManager;
             _nvWas = _nvNow = cm != null && cm.NightVision != null && cm.NightVision.On;
             _thWas = _thNow = cm != null && cm.ThermalVision != null && cm.ThermalVision.On;
         }
@@ -301,13 +301,13 @@ namespace KeepMeAlive.Presentation.Spectating
 
         private static void SetVision(bool nightVision, bool thermal)
         {
-            var cm = CameraManager.Instance;
+            var cm = CameraManager.Instance?.OpticCameraManager;
             if (cm == null) return;
 
             var nv = cm.NightVision;
             var th = cm.ThermalVision;
-            bool nvUsable = nv != null && nv.enabled;
-            bool thUsable = th != null && th.enabled;
+            bool nvUsable = nv != null;
+            bool thUsable = th != null;
 
             // Off first, so the two never overlap (the game fast-forwards the other one the same way).
             if (nvUsable && _nvNow && !nightVision) { nv.StartSwitch(false); nv.FastForwardSwitch(); }

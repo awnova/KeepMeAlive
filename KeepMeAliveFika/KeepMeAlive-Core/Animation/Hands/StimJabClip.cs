@@ -69,7 +69,7 @@ namespace KeepMeAlive.Animation.Hands
             {
                 Fps = (float)doc["fps"],
                 Frames = frames.Count,
-                Bones = bones.ToObject<string[]>(),
+                Bones = EmbeddedData.ReadArray(bones, value => (string)value),
                 Release = (float)doc["marks"]["release"],
                 Pocket = (float)doc["marks"]["pocket"],
                 Jab = (float)doc["marks"]["jab"],

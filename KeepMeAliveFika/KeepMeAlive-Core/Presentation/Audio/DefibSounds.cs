@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace KeepMeAlive.Presentation.Audio
@@ -38,7 +38,7 @@ namespace KeepMeAlive.Presentation.Audio
                 var betterAudio = MonoBehaviourSingleton<BetterAudio>.Instance;
                 if (betterAudio == null) return null;
                 // OneShotPropagation: the occlusion the game gives its own one-shot world sounds (EffectsCommutator).
-                return betterAudio.PlayAtPoint(position, clip, Group, Rolloff, Volume, EOcclusionTest.OneShotPropagation);
+                var options = PlayOptions.Default.Clone();                options.volume = Volume;                options.occlusionTest = EOcclusionTest.OneShotPropagation;                return betterAudio.PlayAtPoint(position, clip, Group, Rolloff, ref options, -1f);
             }
             catch (Exception ex)
             {

@@ -1,0 +1,18 @@
+<Project>
+  <ItemGroup>
+    <LoaderAssembly Include="0Harmony;BepInEx.Core;BepInEx.Unity.IL2CPP;Il2CppInterop.Runtime;SemanticVersioning" />
+    <GameAssembly Include="Assembly-CSharp;Assembly-CSharp-firstpass;AnimationSystem.Types;BSG.Unity.Wires;BSG.GameSettings;Diz.Binding;bsg.console.core;Comfort;Comfort.Unity;CommonExtensions;DissonanceVoip;Il2Cppmscorlib;Il2CppSystem;Il2CppSystem.Core;ItemComponent.Types;ItemTemplate.Types;Newtonsoft.Json;PlayerEnums;NetworkPackets;Sirenix.Serialization;Unity.TextMeshPro;CoreServices;UnityEngine.AIModule;UnityEngine.AnimationModule;UnityEngine.AssetBundleModule;UnityEngine.AudioModule;UnityEngine.CoreModule;UnityEngine.ImageConversionModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule;UnityEngine.PhysicsModule;UnityEngine.TextRenderingModule;UnityEngine.UI;UnityEngine.UIModule;Utils" />
+    <SptAssembly Include="SPTushonka.Common;SPTushonka.Core;SPTushonka.Custom;SPTushonka.Debugging;SPTushonka.Reflection;SPTushonka.SinglePlayer" />
+    <Reference Include="@(LoaderAssembly)" HintPath="$(Spt5GameDir)/BepInEx/core/%(Identity).dll" Private="false" />
+    <Reference Include="@(GameAssembly)" HintPath="$(Spt5GameDir)/BepInEx/interop/%(Identity).dll" Private="false" />
+    <Reference Include="@(SptAssembly)" HintPath="$(Spt5GameDir)/BepInEx/plugins/sptushonka/%(Identity).dll" Private="false" />
+    <Reference Condition="'$(UseFika)' == 'true'" Include="Fika.Core" HintPath="$(Spt5GameDir)/BepInEx/plugins/Fika/Fika.Core.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="ValidateSpt5References" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(Spt5GameDir)' == '' or !$([System.IO.Path]::IsPathRooted('$(Spt5GameDir)'))" Text="Pass the absolute path to an SPT 5 install with generated BepInEx interop assemblies as Spt5GameDir." />
+    <ItemGroup>
+      <MissingSpt5Reference Include="@(Reference)" Condition="!Exists('%(Reference.HintPath)')" />
+    </ItemGroup>
+    <Error Condition="'@(MissingSpt5Reference)' != ''" Text="Missing SPT 5 references: @(MissingSpt5Reference->'%(HintPath)', ', ')" />
+  </Target>
+</Project>

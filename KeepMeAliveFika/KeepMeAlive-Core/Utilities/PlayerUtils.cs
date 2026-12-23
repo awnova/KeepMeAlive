@@ -1,4 +1,4 @@
-﻿using Comfort.Common;
+using Comfort.Common;
 using EFT;
 using UnityEngine;
 
@@ -24,7 +24,7 @@ namespace KeepMeAlive.Utilities
                 return null;
             }
 
-            return Singleton<GameWorld>.Instance.GetEverExistedPlayerByID(id);
+            return Singleton<GameWorld>.Instance.GetEverExistedPlayerByProfileId(id);
         }
 
         public static string GetPlayerDisplayName(string playerId)

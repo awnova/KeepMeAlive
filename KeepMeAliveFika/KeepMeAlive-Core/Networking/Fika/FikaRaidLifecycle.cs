@@ -71,7 +71,7 @@ namespace KeepMeAlive.Networking.Fika
 
         private static void ResetOncePerRaid(GameWorld world, string reason)
         {
-            if (world == null || ReferenceEquals(world, _resetFor)) return;
+            if (world == null || world == _resetFor) return;
             _resetFor = world;
             DownedStateController.IsRaidEnding = false;
             DownedStateController.ResetForRaidBoundary(reason);

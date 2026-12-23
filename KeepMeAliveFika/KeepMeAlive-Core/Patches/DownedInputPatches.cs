@@ -7,7 +7,7 @@ using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
 using Fika.Core.Main.Players;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {
@@ -36,7 +36,7 @@ namespace KeepMeAlive.Patches
     // Replaces FindInteractable to skip proxied player capsules and resolve body hits to their BodyInteractable.
     internal class BodyProxyFindInteractablePatch : ModulePatch
     {
-        private static readonly UnityEngine.RaycastHit[] Hits = new UnityEngine.RaycastHit[32];
+        private static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<UnityEngine.RaycastHit> Hits = new(32);
         private const float OwnRayOriginRadiusSq = 0.6f * 0.6f;
         private static int _playerLayer = -1;
 
@@ -265,7 +265,7 @@ namespace KeepMeAlive.Patches
     {
         protected override MethodBase GetTargetMethod() =>
             AccessTools.Method(typeof(EFT.HealthSystem.PlayerHealthController), nameof(EFT.HealthSystem.PlayerHealthController.ApplyItem),
-                new[] { typeof(Item), typeof(EFT.NetworkPackets.OneAndList<EBodyPart>), typeof(float?) });
+                new[] { typeof(Item), typeof(EFT.NetworkPackets.OneAndList<EBodyPart>), typeof(Il2CppSystem.Nullable<float>) });
 
         [PatchPrefix]
         private static bool Prefix(EFT.HealthSystem.PlayerHealthController __instance, ref bool __result)
@@ -321,7 +321,7 @@ namespace KeepMeAlive.Patches
             AccessTools.Method(typeof(EftGamePlayerOwner), nameof(EftGamePlayerOwner.ShowInventoryScreen));
 
         [PatchPrefix]
-        private static bool Prefix(EftGamePlayerOwner __instance, Action exitAction)
+        private static bool Prefix(EftGamePlayerOwner __instance, Il2CppSystem.Action exitAction)
         {
             try
             {

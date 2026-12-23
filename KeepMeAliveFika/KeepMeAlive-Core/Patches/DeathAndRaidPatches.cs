@@ -4,7 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using EFT;
 using EFT.HealthSystem;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace KeepMeAlive.Patches
 {

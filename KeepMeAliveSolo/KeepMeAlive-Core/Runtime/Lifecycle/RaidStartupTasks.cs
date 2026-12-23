@@ -18,10 +18,6 @@ namespace KeepMeAlive.Runtime.Lifecycle
 
             StimSounds.Preload();
 
-            // Inject the revive cooldown icon eagerly so health UI can show it.
-            ReviveCooldownIcon.EnsureIconInjected();
-            // Its tooltip name, in the player's language (the game's is known by now).
-            PostReviveEffects.RefreshCooldownEffectName();
 
             // Initialize UI panel references during raid load.
             Plugin.StaticCoroutineRunner.StartCoroutine(WarmupUiPanelsCoroutine());

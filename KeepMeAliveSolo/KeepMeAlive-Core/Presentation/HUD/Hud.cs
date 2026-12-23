@@ -19,7 +19,7 @@ namespace KeepMeAlive.Presentation.HUD
     internal static class Hud
     {
         //====================[ Types ]====================
-        internal enum StatusKind { Bleeding, Reviving, Invulnerable }
+        internal enum StatusKind { Bleeding, Reviving, Invulnerable, Cooldown }
         internal enum HoldKind { SelfRevive, GiveUp, Redeploy }
         internal enum StripState { Hidden, Available, NoLives, NeedsStim, SelfReviveOff }
         // The redeploy item on the downed player's strip; Hidden when redeploy is off.
@@ -137,7 +137,7 @@ namespace KeepMeAlive.Presentation.HUD
             {
                 if (_overlayTimer != timer) return;
                 _overlayTimer = null;
-                if (kind == StatusKind.Invulnerable) _overlayKind = null;
+                if (kind is StatusKind.Invulnerable or StatusKind.Cooldown) _overlayKind = null;
             };
             timer.StartCountdown(seconds);
             return timer;
@@ -342,12 +342,12 @@ namespace KeepMeAlive.Presentation.HUD
             Color color = kind switch
             {
                 StatusKind.Bleeding => Red,
-                StatusKind.Invulnerable => Blue,
+                StatusKind.Invulnerable or StatusKind.Cooldown => Blue,
                 _ => Green
             };
 
             // Bleeding and invulnerable drain; the revive state fills.
-            bool drains = kind == StatusKind.Bleeding || kind == StatusKind.Invulnerable;
+            bool drains = kind is StatusKind.Bleeding or StatusKind.Invulnerable or StatusKind.Cooldown;
             float fill = Mathf.Clamp01(drains ? remaining / total : 1f - remaining / total);
 
             _status.SetActive(true);
@@ -363,7 +363,7 @@ namespace KeepMeAlive.Presentation.HUD
             }
 
             _status.SetEdge(color, fill, false);
-            bool pulses = kind != StatusKind.Invulnerable;
+            bool pulses = kind is not (StatusKind.Invulnerable or StatusKind.Cooldown);
             _status.SetDotDrop(kind == StatusKind.Bleeding);
             _status.SetDot(color, pulses ? pulse : 1f);
         }
@@ -375,6 +375,7 @@ namespace KeepMeAlive.Presentation.HUD
             {
                 StatusKind.Bleeding => PlayerFacingMessages.HudLabels.BleedingOut,
                 StatusKind.Reviving => PlayerFacingMessages.HudLabels.Reviving,
+                StatusKind.Cooldown => PlayerFacingMessages.PostRevive.CooldownEffectName,
                 _ => PlayerFacingMessages.HudLabels.Invulnerable
             };
 
@@ -554,7 +555,7 @@ namespace KeepMeAlive.Presentation.HUD
                 var gameUi = MonoBehaviourSingleton<GameUI>.Instance;
                 if (gameUi == null) return false;
 
-                _root = new GameObject(RootName, typeof(RectTransform));
+                _root = new GameObject(RootName, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()]);
                 UnityEngine.Object.DontDestroyOnLoad(_root);
 
                 var canvas = _root.AddComponent<Canvas>();
@@ -602,7 +603,7 @@ namespace KeepMeAlive.Presentation.HUD
 
         private static void BuildBlocker()
         {
-            _blocker = new GameObject(BlockerName, typeof(RectTransform), typeof(Image));
+            _blocker = new GameObject(BlockerName, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>(), Il2CppInterop.Runtime.Il2CppType.Of<Image>()]);
             _blocker.transform.SetParent(_root.transform, false);
             var rect = _blocker.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
@@ -681,7 +682,7 @@ namespace KeepMeAlive.Presentation.HUD
                 float sidePadPx = padPx * 0.5f;
                 var bar = new Bar { _textLeftPx = sidePadPx, _textRightPx = sidePadPx, _minWidth = minWidthPx, _edgePx = fontPx * EdgeEm };
 
-                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                var go = new GameObject(name, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>(), Il2CppInterop.Runtime.Il2CppType.Of<Image>()]);
                 go.transform.SetParent(parent, false);
                 bar._rect = go.GetComponent<RectTransform>();
                 var bg = go.GetComponent<Image>();
@@ -724,7 +725,7 @@ namespace KeepMeAlive.Presentation.HUD
                     bar._textLeftPx = sidePadPx + dotPx * 1.6f;
                 }
 
-                var textGo = new GameObject("Text", typeof(RectTransform));
+                var textGo = new GameObject("Text", [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()]);
                 textGo.transform.SetParent(go.transform, false);
                 var textRect = textGo.GetComponent<RectTransform>();
                 textRect.anchorMin = Vector2.zero;
@@ -797,7 +798,7 @@ namespace KeepMeAlive.Presentation.HUD
 
             private static Image NewImage(Transform parent, string name, out RectTransform rect)
             {
-                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                var go = new GameObject(name, [Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>(), Il2CppInterop.Runtime.Il2CppType.Of<Image>()]);
                 go.transform.SetParent(parent, false);
                 rect = go.GetComponent<RectTransform>();
                 var image = go.GetComponent<Image>();
@@ -870,7 +871,7 @@ namespace KeepMeAlive.Presentation.HUD
     }
 
     //====================[ HudDriver ]====================
-    internal sealed class HudDriver : MonoBehaviour
+    internal sealed class HudDriver(IntPtr pointer) : MonoBehaviour(pointer)
     {
         private void Update() => Hud.Tick();
     }

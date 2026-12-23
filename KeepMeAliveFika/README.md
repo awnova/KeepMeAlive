@@ -2,7 +2,7 @@
 
 This is the co-op build and requires Fika. Playing alone? Use the [Solo build](../KeepMeAliveSolo/README.md) instead; do not install both.
 
-KeepMeAlive adds a second chance after lethal damage in **SPT 4.1.x**. Your PMC can enter a timed critical state and be revived by you or a teammate before bleeding out. Co-op revives use Fika.
+KeepMeAlive adds a second chance after lethal damage in **SPT 5.0.x**. Your PMC can enter a timed critical state and be revived by you or a teammate before bleeding out. Co-op revives use Fika.
 
 The release includes a BepInEx client plugin and an SPT server mod. The server manages gameplay settings, revive lives and cooldowns, and the revival item trader offer. The client provides the downed state and revive interactions.
 
@@ -17,18 +17,22 @@ Based on the original revival mod by **KaikiNoodles** and **thuynguyentrungdang*
 
 ## Requirements
 
-- SPT 4.1.x
-- Fika on the server and each co-op client
+- SPT 5.0.x
+- Fika Server 3.0.x on the backend
+- Fika Client 3.0.x on all co-op clients
+- Fika Headless 2.0.x with Fika Client 3.0.x on the headless host, if used
 
 Disable Fika's built-in revive system in the server configuration; it conflicts with KeepMeAlive.
 
 ## Install
 
-Drop both the `BepInEx` and `SPT_Runtime` folders from the release into your SPT installation, keeping their folder structure.
+Copy `SPT_Runtime` to the backend installation. Copy `BepInEx` to each co-op client and the headless host. Use the same KeepMeAlive build everywhere.
 
 KeepMeAlive creates its server and client configuration files the first time each is started.
 
 All KMA client mods (KeepMeAlive, KMA Body Drag, KMA Quick Wheel) install into the one `BepInEx/plugins/KeepMeAlive` folder and share `BepInEx/plugins/KeepMeAlive/Localizations`: one `<code>.json` per language (EFT language code, e.g. `ru`) holding every mod's keys. Each mod reads only the keys it uses and ignores the rest. The master text is `Localization/en.json` in this repo; new keys from any KMA mod go there too.
+
+The post-revive cooldown countdown is shown in the KeepMeAlive HUD on SPT 5.
 
 ## Play
 
@@ -66,7 +70,7 @@ Client-only options, including the self-revive, give-up and redeploy keys and ti
 
 ## Build from source
 
-Run `build.ps1` in this folder to build both projects in Release mode. The package is assembled under `Build/KeepMeAliveFika`, and the client plugin is also copied to the configured SPT install. The client project expects SPT at `C:\SPT` by default; set the `SPTBaseDir` MSBuild property to your SPT client installation path when building elsewhere.
+Install the .NET 10 SDK and launch SPT 5.0 once to generate `BepInEx/interop`. Run `./build.ps1 -Spt5GameDir "C:/SPT 5.0"` from this directory. The package is assembled under `Build/KeepMeAliveFika`.
 
 ## Credits
 These projects are what made this possible.

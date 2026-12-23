@@ -11,14 +11,14 @@ using UnityEngine;
 namespace KeepMeAlive.Components
 {
     //====================[ BodyInteractable ]====================
-    public class BodyInteractable : InteractableObject
+    public class BodyInteractable(IntPtr pointer) : InteractableObject(pointer)
     {
         private static SyncedGameplayConfig Cfg => SyncedServerConfigStore.Config.Gameplay;
 
         //====================[ Nested Types ]====================
         // Marker on each bone-parented collider child.
         // BodyProxyFindInteractablePatch routes raycast hits on it to the owner.
-        public sealed class BodyInteractableProxy : MonoBehaviour
+        public sealed class BodyInteractableProxy(IntPtr pointer) : MonoBehaviour(pointer)
         {
             public BodyInteractable Owner;
         }
@@ -113,7 +113,7 @@ namespace KeepMeAlive.Components
         private void UpdateLookHint()
         {
             var viewer = _viewerOwner != null ? _viewerOwner.Player : null;
-            bool looking = viewer != null && !_isLootScreenOpen && !TeamHealWheel.IsOpen && ReferenceEquals(viewer.InteractableObject, this);
+            bool looking = viewer != null && !_isLootScreenOpen && !TeamHealWheel.IsOpen && viewer.InteractableObject == this;
             if (!looking)
             {
                 ClearLookHint();
@@ -154,7 +154,7 @@ namespace KeepMeAlive.Components
             _nextSignaturePoll = Time.time + SignaturePollInterval;
 
             var viewer = _viewerOwner.Player;
-            if (viewer == null || !ReferenceEquals(viewer.InteractableObject, this)) return;
+            if (viewer == null || viewer.InteractableObject != this) return;
 
             if (Signature(BuildActions(_viewerOwner)) != _shownSignature) SetStateUpdateTime();
         }
@@ -480,7 +480,7 @@ namespace KeepMeAlive.Components
                 // Support: tap drags, hold revives.
                 actions.Actions.Add(new InteractionAction
                 {
-                    Action = () => OnSupport(owner),
+                    Action = (Il2CppSystem.Action)(Action)(() => OnSupport(owner)),
                     Name = PlayerFacingMessages.Interaction.SupportAction,
                     Disabled = !DownedDragController.CanStartDrag(owner.Player, Revivee, reviveeState) && !CanTeamRevive(owner.Player, Revivee, reviveeState)
                 });
@@ -491,7 +491,7 @@ namespace KeepMeAlive.Components
                 // Interact: opens the team-heal wheel; greyed out when the healer carries nothing for any of their needs.
                 actions.Actions.Add(new InteractionAction
                 {
-                    Action = () => TeamHealWheel.Open(owner.Player, Revivee),
+                    Action = (Il2CppSystem.Action)(Action)(() => TeamHealWheel.Open(owner.Player, Revivee)),
                     Name = PlayerFacingMessages.Interaction.InteractAction,
                     Disabled = !TeamMedical.HasAnythingToGive(owner.Player, Revivee)
                 });
@@ -524,12 +524,12 @@ namespace KeepMeAlive.Components
             // Mark all downed player items as searched/known in the viewer's search controller
             // so the loot screen allows interaction (bypasses ISearchableContainer search gate).
             var searchCtrl = owner.Player.InventoryController.SearchController;
-            var playerSearch = searchCtrl as PlayerSearchController;
-            var playerSearchCtrl = searchCtrl as ActiveSearchController;
+            var playerSearch = searchCtrl?.TryCast<PlayerSearchController>();
+            var playerSearchCtrl = searchCtrl?.TryCast<ActiveSearchController>();
             foreach (Item item in Revivee.Equipment.GetAllItemsFromCollection())
             {
                 // Mark searchable containers (rigs, backpacks) as searched
-                if (item is SearchableItem searchable)
+                if (item.TryCast<SearchableItem>() is { } searchable)
                     playerSearch?._searchedItems.Add(searchable);
 
                 // Mark individual items as temporarily known

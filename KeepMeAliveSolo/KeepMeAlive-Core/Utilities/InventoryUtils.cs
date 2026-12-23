@@ -101,7 +101,7 @@ namespace KeepMeAlive.Utilities
         private static IEnumerator RemoveOneCoroutine(InventoryController controller, Item item, string label, Action<bool> onDone)
         {
             OperationResult operation = item.StackObjectsCount > 1
-                ? (OperationResult)ItemManipulator.SplitToNowhere(item, 1, controller, controller, simulate: true)
+                ? (OperationResult)ItemManipulator.SplitToNowhere(item, 1, controller, simulate: true)
                 : (OperationResult)ItemManipulator.Remove(item, controller, simulate: true);
 
             if (operation.Failed)

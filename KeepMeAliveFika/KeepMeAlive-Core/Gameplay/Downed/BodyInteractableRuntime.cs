@@ -39,7 +39,8 @@ namespace KeepMeAlive.Gameplay.Downed
         // Routes actions for BodyInteractable instances.
         private static bool TryRouteInteractive(GamePlayerOwner owner, IInteractive interactive, ref AvailableInteractionState result)
         {
-            if (interactive is not BodyInteractable body) return false;
+            var body = (interactive as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)?.TryCast<BodyInteractable>();
+            if (body == null) return false;
             result = body.GetActions(owner);
             return true;
         }
@@ -78,7 +79,7 @@ namespace KeepMeAlive.Gameplay.Downed
         {
             if (!_raidStarted || player == null || player.IsYourPlayer || !PlayerUtils.IsHuman(player)) return;
             if (!FikaBridge.IsObservedPeer(player)) return;
-            if (string.IsNullOrEmpty(player.ProfileId) || Attempted.TryGetValue(player.ProfileId, out var tried) && ReferenceEquals(tried, player)) return;
+            if (string.IsNullOrEmpty(player.ProfileId) || Attempted.TryGetValue(player.ProfileId, out var tried) && tried == player) return;
             if (!PlayerUtils.IsAlive(player)) return;
 
             AttachToPlayer(player);
@@ -121,7 +122,7 @@ namespace KeepMeAlive.Gameplay.Downed
         public static void Remove(string playerId, BodyInteractable instance)
         {
             if (string.IsNullOrEmpty(playerId)) return;
-            if (Cache.TryGetValue(playerId, out var cached) && ReferenceEquals(cached, instance))
+            if (Cache.TryGetValue(playerId, out var cached) && cached == instance)
                 Cache.Remove(playerId);
         }
 
